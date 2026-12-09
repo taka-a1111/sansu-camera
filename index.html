@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09a -->
+<!-- BUILD_TAG: 2026-12-09b -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -153,7 +153,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09a</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09b</small></footer>
 </div>
 
 <script>
@@ -204,14 +204,14 @@ $("cam").addEventListener("change",onPick);$("lib").addEventListener("change",on
 
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
-class ApiError extends Error{constructor(code){super(code);this.code=code}}
+class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
 async function api(path,body,signal){
   let r;
   try{r=await fetch(path,{method:"POST",signal,headers:{"content-type":"application/json","x-app-pass":pass},body:JSON.stringify(body||{})})}
   catch(e){if(e&&e.name==="AbortError")throw new ApiError("cancelled");throw new ApiError("network")}
   if(r.status===401){try{localStorage.removeItem("sc-pass")}catch(e){}pass="";showGate("合言葉がちがうようです。もう一度入れてください。");throw new ApiError("pass")}
   if(r.status===429)throw new ApiError("busy");
-  if(!r.ok)throw new ApiError("failed");
+  if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new ApiError("failed",j.reason||("http"+r.status))}
   return r.json();
 }
 $("gateForm").addEventListener("submit",async e=>{
@@ -401,7 +401,10 @@ async function solve(){
     if(e.code==="pass")setStatus("合言葉を入れてから、もう一度押してください。",true);
     else if(e.code==="busy")setStatus("少し混んでいます。1分ほど待ってからもう一度押してください。",true);
     else if(e.code==="network")setStatus("インターネットにつながっていないようです。",true);
-    else setStatus("うまく読み取れませんでした。もう一度押すか、写真を撮り直してください。",true);
+    else{
+      const why={key:"APIキーが正しくないようです（Vercelの ANTHROPIC_API_KEY を確認）",nokey:"APIキーが設定されていません（Vercelの ANTHROPIC_API_KEY を確認）",credit:"APIのクレジットが足りません",model:"AIのモデル名が見つかりません"}[e.reason];
+      setStatus(why?`${why}［${e.reason}］`:`うまく読み取れませんでした。もう一度押すか、写真を撮り直してください。［${e.reason||e.code}］`,true);
+    }
   }finally{clearTimeout(slow);busy=false;$("go").disabled=!blob}
 }
 $("go").addEventListener("click",solve);

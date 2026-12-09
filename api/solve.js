@@ -9,8 +9,9 @@ export default async function handler(req,res){
   try{
     const r=await callClaude(req,{model:MODEL_SOLVE,maxTokens:6000,image,text:solvePrompt(g)});
     const a=r.text.indexOf("{"),b=r.text.lastIndexOf("}");
-    if(a<0||b<a)throw Object.assign(new Error("format"),{status:502});
-    const data=JSON.parse(r.text.slice(a,b+1));
+    let data=null;
+    if(a>=0&&b>a){try{data=JSON.parse(r.text.slice(a,b+1))}catch(e){data=null}}
+    if(!data){console.error("solve: not json",r.text.slice(0,300));throw Object.assign(new Error("format"),{status:502,reason:"format"})}
     res.status(200).json({data,cost:r.cost});
   }catch(e){sendError(res,e)}
 }

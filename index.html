@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09f -->
+<!-- BUILD_TAG: 2026-12-09g -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -158,7 +158,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09f</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09g</small></footer>
 </div>
 
 <script>
@@ -207,7 +207,7 @@ async function onPick(e){
 $("rot").addEventListener("click",async()=>{if(!srcImg||busy)return;rot=(rot+90)%360;await makeBlob();$("result").textContent=""});
 $("cam").addEventListener("change",onPick);$("lib").addEventListener("change",onPick);
 
-const PAGE_BUILD="2026-12-09f";
+const PAGE_BUILD="2026-12-09g";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}

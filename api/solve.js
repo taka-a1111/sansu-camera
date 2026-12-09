@@ -16,7 +16,7 @@ export default async function handler(req,res){
   const g=Math.max(0,Math.min(6,Math.round(Number(grade)||0)));
   try{
     const r=await callClaude(req,{model:MODEL_SOLVE,maxTokens:8000,image,tool:TOOL,
-      text:solvePrompt(g)+"\n結果は submit_explanation ツールで提出する（上の形式のJSONをそのままツールの入力にする）。"});
+      text:solvePrompt(g)+"\n結果は、文章では返さず、必ず submit_explanation ツールを1回だけ呼んで提出する（上の形式のJSONをそのままツールの入力にする）。"});
     let data=r.input&&typeof r.input==="object"?r.input:null;
     if(!data&&r.text){const a=r.text.indexOf("{"),b=r.text.lastIndexOf("}");if(a>=0&&b>a){try{data=JSON.parse(r.text.slice(a,b+1))}catch(e){}}}
     if(!data||!Array.isArray(data.problems)){console.error("solve: no data",r.stop,(r.text||"").slice(0,300));throw Object.assign(new Error("format"),{status:502,reason:r.stop==="max_tokens"?"long":"format"})}

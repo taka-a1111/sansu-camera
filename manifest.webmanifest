@@ -1,9 +1,18 @@
 {
+  "id": "/",
   "name": "さんすうカメラ",
   "short_name": "さんすうカメラ",
+  "description": "算数の問題を撮ると、答え・解き方・教え方が出るアプリ（小学生向け）",
   "lang": "ja",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#fbfdff",
-  "theme_color": "#d9361e"
+  "theme_color": "#d9361e",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

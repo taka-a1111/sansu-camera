@@ -2,9 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09h -->
+<!-- BUILD_TAG: 2026-12-09i -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>さんすうカメラ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +55,9 @@ header p{margin:0;color:var(--sub);font-size:14px}
 .gate form{display:flex;gap:8px;flex-wrap:wrap}.gate input{flex:1 1 180px;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 .gate .btn{min-height:48px}
 .upd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#f5a623 18%,var(--card));border:2px solid #f5a623;font-weight:700}
-.upd[hidden]{display:none}.upd .btn{min-height:44px}
+.upd[hidden]{display:none}
+.inst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--card);border:2px solid var(--sky);font-weight:700}
+.inst[hidden]{display:none}.inst .btn{min-height:44px;background:var(--sky);border-color:var(--sky);color:#fff;white-space:nowrap}.upd .btn{min-height:44px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;padding:8px 12px;text-align:center}
 .btn:focus-visible,.chip:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .btn.main{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;min-height:60px;width:100%;margin-top:16px}
@@ -65,6 +70,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <form id="gateForm"><input id="pass" type="password" autocomplete="current-password" aria-label="合言葉"><button class="btn" type="submit">はじめる</button></form>
   <p class="status" id="gateMsg" role="status"></p>
 </section>
+<div class="inst" id="inst" hidden><span>ホーム画面に「さんすうカメラ」のアプリを入れられます</span><button class="btn" type="button" id="instBtn">アプリを入れる</button></div>
 <p class="upd" id="upd" hidden>新しい版があります。<button class="btn" type="button" onclick="location.reload()">読みこみ直す</button></p>
 <section aria-label="写真">
   <div class="shot" id="shot">
@@ -158,7 +164,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09h</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09i</small></footer>
 </div>
 
 <script>
@@ -207,7 +213,13 @@ async function onPick(e){
 $("rot").addEventListener("click",async()=>{if(!srcImg||busy)return;rot=(rot+90)%360;await makeBlob();$("result").textContent=""});
 $("cam").addEventListener("change",onPick);$("lib").addEventListener("change",onPick);
 
-const PAGE_BUILD="2026-12-09h";
+// アプリとして入れる（Chrome のインストール）。入れたあとは案内を出さない
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(!matchMedia("(display-mode: standalone)").matches)$("inst").hidden=false});
+window.addEventListener("appinstalled",()=>{$("inst").hidden=true;installEvt=null});
+$("instBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$("inst").hidden=true});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+const PAGE_BUILD="2026-12-09i";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}

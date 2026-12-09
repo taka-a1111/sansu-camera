@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09i -->
+<!-- BUILD_TAG: 2026-12-09j -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -164,7 +164,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09i</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09j</small></footer>
 </div>
 
 <script>
@@ -219,7 +219,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=
 window.addEventListener("appinstalled",()=>{$("inst").hidden=true;installEvt=null});
 $("instBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$("inst").hidden=true});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-const PAGE_BUILD="2026-12-09i";
+const PAGE_BUILD="2026-12-09j";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
@@ -429,7 +429,7 @@ function render(data,fromHistory){
   }
   if(data.grade_guess&&!grade)r.append(el("p","note",`学年の見立て：${data.grade_guess}`));
   data.problems.forEach((p,i)=>{
-    const c=el("article","card");c.append(checkSvg());
+    const c=el("article","card");
     c.append(el("h3",null,data.problems.length>1?`問題 ${i+1}`:"読み取った問題"),el("p","q",p.question));
     const a=el("div","ans");const v=el("span","val hide",p.answer);v.setAttribute("aria-label","答えはかくれています");
     const show=el("button","btn","答えを見る");show.type="button";show.style.minHeight="44px";

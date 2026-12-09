@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09g -->
+<!-- BUILD_TAG: 2026-12-09h -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -158,7 +158,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09g</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09h</small></footer>
 </div>
 
 <script>
@@ -207,7 +207,7 @@ async function onPick(e){
 $("rot").addEventListener("click",async()=>{if(!srcImg||busy)return;rot=(rot+90)%360;await makeBlob();$("result").textContent=""});
 $("cam").addEventListener("change",onPick);$("lib").addEventListener("change",onPick);
 
-const PAGE_BUILD="2026-12-09g";
+const PAGE_BUILD="2026-12-09h";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
@@ -458,6 +458,14 @@ async function solve(){
       res=await api("/api/solve",{image:await toB64(blob),grade:g});
     }else res=await mainP;
     cost+=res.cost||0;
+    // 読めなかったときは、強いモデルで向きを確かめ直し、回す必要があれば1回だけ解き直す
+    if(res.data&&res.data.readable===false){
+      setStatus("写真の向きをもう一度確かめています…");
+      try{
+        const o2=await api("/api/orient",{image:await toB64(await drawRotated(1024)),strong:true});cost+=o2.cost||0;
+        if(o2.deg){rot=(rot+o2.deg)%360;await makeBlob();setStatus("写真の向きを直しました。問題を読んでいます…");const r2=await api("/api/solve",{image:await toB64(blob),grade:g});cost+=r2.cost||0;res=r2}
+      }catch(e){if(e.code==="pass")throw e}
+    }
     render(res.data);setStatus("");
     const n=el("p","note",`この問題の費用：約${cost.toFixed(1)}円`);$("result").append(n);
   }catch(e){

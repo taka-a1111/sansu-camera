@@ -1,0 +1,9 @@
+{
+  "name": "さんすうカメラ",
+  "short_name": "さんすうカメラ",
+  "lang": "ja",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfdff",
+  "theme_color": "#d9361e"
+}

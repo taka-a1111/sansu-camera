@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- BUILD_TAG: 2026-12-09a -->
+<meta name="theme-color" content="#d9361e">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>さんすうカメラ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく明るい、子どもと親が一緒に見る宿題の相棒
+   IDEA: 方眼の算数ノートと、先生の赤ペン
+   PICTURE: ノートのページそのものが撮影枠。結果は赤ペンで丸つけされたノート
+   COLOUR/TYPE: 白い方眼紙・鉛筆の黒・赤ペン・水色の罫線／Noto Sans JP 900と400
+   LAYOUT: 1列。撮影枠→学年→とくボタン→結果カード */
+:root{color-scheme:light dark;--bg:light-dark(#fbfdff,#14181d);--grid:light-dark(#d9e9f6,#22303c);--ink:light-dark(#22262b,#e9edf1);--sub:light-dark(#5c6670,#9fb0bf);--red:light-dark(#d9361e,#ff7a63);--sky:light-dark(#2f7fc1,#7cc0f5);--card:light-dark(#ffffff,#1b2127);--line:light-dark(#c9dbea,#2c3a46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.7 "Noto Sans JP","游ゴシック",YuGothic,"メイリオ",Meiryo,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 56px}
+button,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:900;margin:0;letter-spacing:.02em}
+h1 span{color:var(--red)}
+header p{margin:0;color:var(--sub);font-size:14px}
+</style>
+<header>
+  <h1>さんすう<span>カメラ</span></h1>
+  <p>問題を撮ると、答え・解き方・教え方が出ます（小学生向け）</p>
+</header>
+
+<style>
+.shot{position:relative;display:grid;place-items:center;min-height:260px;border:3px dashed var(--sky);border-radius:18px;background:color-mix(in srgb,var(--card) 86%,transparent);overflow:hidden;text-align:center;padding:18px}
+.shot img{max-width:100%;max-height:420px;border-radius:10px;display:block;box-shadow:0 6px 18px rgb(0 0 0/.12)}
+.shot .ph{display:grid;gap:8px;justify-items:center;color:var(--sub)}
+.shot .ph svg{width:84px;height:84px}
+.shot .ph b{font-size:20px;color:var(--ink)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.hint{margin:8px 0 0;font-size:14px;color:var(--sub);text-align:center}
+.rotb{width:100%;margin-top:10px;min-height:44px;font-size:15px}
+.gate{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.gate h2{font-size:18px;margin:0 0 6px}.gate p{margin:0 0 10px;color:var(--sub);font-size:14px}
+.gate form{display:flex;gap:8px;flex-wrap:wrap}.gate input{flex:1 1 180px;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.gate .btn{min-height:48px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;padding:8px 12px;text-align:center}
+.btn:focus-visible,.chip:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;min-height:60px;width:100%;margin-top:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+<section class="gate" id="gate" hidden aria-label="合言葉">
+  <h2>合言葉を入れてください</h2>
+  <p>家族だけで使うためのアプリです。最初の1回だけ入れれば、次からは聞かれません。</p>
+  <form id="gateForm"><input id="pass" type="password" autocomplete="current-password" aria-label="合言葉"><button class="btn" type="submit">はじめる</button></form>
+  <p class="status" id="gateMsg" role="status"></p>
+</section>
+<section aria-label="写真">
+  <div class="shot" id="shot">
+    <div class="ph" id="ph">
+      <svg viewBox="0 0 84 84" aria-hidden="true"><rect x="8" y="22" width="68" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 22l6-9h16l6 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="42" cy="46" r="13" fill="none" stroke="currentColor" stroke-width="4"/><text x="42" y="51" text-anchor="middle" font-size="14" font-weight="900" fill="currentColor">+</text></svg>
+      <b>問題の写真を撮ろう</b>
+      <span>1問ずつ、明るいところで、まっすぐ撮るとよく読めます</span>
+    </div>
+    <img id="preview" alt="撮った問題の写真" hidden>
+  </div>
+  <div class="picks">
+    <label class="btn" for="cam">カメラで撮る</label>
+    <label class="btn" for="lib">写真をえらぶ</label>
+  </div>
+  <button class="btn rotb" id="rot" type="button" hidden>向きを手で直す（右に90°）</button>
+  <p class="hint">解きたい問題が大きく写るように撮ってね。写真の向きは自動で直します。</p>
+  <input type="file" id="cam" accept="image/*" capture="environment">
+  <input type="file" id="lib" accept="image/*">
+</section>
+
+<style>
+.grade{margin-top:18px}
+.grade h2{font-size:16px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:56px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--sky);background:var(--sky);color:#fff}
+.status{min-height:28px;margin-top:10px;color:var(--sub);font-size:15px;text-align:center}
+.status.err{color:var(--red)}
+</style>
+<section class="grade" aria-label="学年">
+  <h2>何年生の問題？</h2>
+  <div class="chips" id="chips"></div>
+  <button class="btn main" id="go" disabled>答えと解き方を見る</button>
+  <p class="status" id="status" role="status"></p>
+</section>
+
+<style>
+.result{margin-top:8px;display:grid;gap:16px}
+.card{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 18px 16px}
+.card h3{font-size:14px;color:var(--sky);margin:0 0 4px}
+.q{font-size:18px;font-weight:700;margin:0 0 12px;white-space:pre-wrap}
+.ans{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.ans .val{font-size:clamp(26px,6vw,36px);font-weight:900;color:var(--red);line-height:1.2}
+.ans .val.hide{filter:blur(10px);user-select:none}
+.mark{position:absolute;top:10px;right:14px;width:46px;height:46px;opacity:.85}
+ol.steps{margin:0 0 12px;padding-left:1.4em}
+ol.steps li{margin:6px 0}
+.box{border-left:5px solid var(--sky);background:color-mix(in srgb,var(--sky) 9%,transparent);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
+.box.warn{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.box h4{margin:0 0 4px;font-size:15px}
+.box ul{margin:0;padding-left:1.2em}
+.fig{margin:6px 0 14px;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.fig svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
+.fig text{fill:var(--ink);font-size:20px;font-family:"Noto Sans JP","游ゴシック",YuGothic,"メイリオ",sans-serif}
+.fig .sm{font-size:17px;fill:var(--sub)}.fig .big{font-size:22px;font-weight:700}.fig .lb{font-weight:700;fill:#2f7fc1}.fig .lo{font-weight:700;fill:#d9770b}
+.fig .fq{fill:var(--red);font-weight:900}.fig .bn{fill:#fff;font-size:17px;font-weight:900}.fig .cw{fill:#fff;font-size:18px;font-weight:700}
+.fig .s{stroke:var(--ink);stroke-width:2;fill:none}.fig .sr{stroke:var(--red);stroke-width:3;fill:none}
+.fig .it{fill:#3d8fd1}.fig .gp{fill:#f5a623}.fig .bo{fill:#f5a623}.fig .ci{fill:#3d8fd1}.fig .co{fill:#e8901a}
+.fig .tp{stroke:var(--ink);stroke-width:2}.fig .tq{fill:color-mix(in srgb,var(--red) 12%,var(--card));stroke:var(--red);stroke-width:3;stroke-dasharray:8 5}
+.fig .c0{fill:#cfe5f7}.fig .c1{fill:#fde3c2}.fig .c2{fill:#d4efd4}.fig .c3{fill:#f8d6e6}
+.fig .ln{stroke-width:7;stroke-linecap:round}.fig .ln.c0{stroke:#3d8fd1}.fig .ln.c1{stroke:#f5a623}.fig .ln.c2{stroke:#4caf50}.fig .ln.c3{stroke:#e06aa0}.fig .lnq{stroke:var(--red);stroke-width:7;stroke-dasharray:10 6}
+.fig .cb{stroke:#3d8fd1;stroke-width:2.5;fill:none}.fig .cbo{stroke:#e8901a;stroke-width:2.5;fill:none}
+.fig .mb{fill:#3d8fd1}.fig .mq{fill:var(--red)}.fig .jp{stroke:#f5a623;stroke-width:4;fill:none;stroke-linecap:round}
+.fig .gb{stroke:var(--line);stroke-width:2}.fig .dot{fill:#fff;stroke:#3d8fd1;stroke-width:3}.fig .xr{stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+.fig .pop{animation:pop .45s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fig g,.fig rect,.fig circle,.fig path,.fig line,.fig text{transform-box:fill-box}
+.bub{position:relative;margin:0 0 14px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,#f5a623 16%,var(--card));border:2px solid #f5a623;font-size:18px;font-weight:700;line-height:1.6}
+.bub::after{content:"";position:absolute;left:28px;bottom:-11px;border:10px solid transparent;border-top-color:#f5a623;border-bottom:0}
+.fctl{display:flex;align-items:center;gap:10px;margin-top:12px}.fctl .btn{flex:1;min-height:48px}.fctl .nx{background:#3d8fd1;border-color:#3d8fd1;color:#fff}
+.fc{font-size:14px;color:var(--sub);white-space:nowrap}
+.fig figcaption{font-size:15px;color:var(--sub);margin-top:8px;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row .btn{min-height:44px;font-size:15px;flex:1 1 160px}
+.easy{white-space:pre-wrap;margin-top:10px}
+.note{font-size:13px;color:var(--sub);margin:0}
+</style>
+<section class="result" id="result" aria-live="polite"></section>
+
+<style>
+.hist{margin-top:28px}
+.hist h2{font-size:16px;margin:0 0 8px}
+.hist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist button{width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.hist small{color:var(--sub);display:block}
+footer{margin-top:28px;font-size:13px;color:var(--sub)}
+</style>
+<section class="hist" id="hist" hidden>
+  <h2>さっき解いた問題</h2>
+  <ul id="histList"></ul>
+</section>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09a</small></footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e};
+const GRADES=[["おまかせ",0],["1年",1],["2年",2],["3年",3],["4年",4],["5年",5],["6年",6]];
+let grade=0,blob=null,busy=false;
+try{grade=+(localStorage.getItem("sc-grade")||0)}catch(e){}
+
+const chips=$("chips");
+const drawChips=()=>{chips.textContent="";for(const [label,v] of GRADES){const b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",String(v===grade));b.onclick=()=>{grade=v;try{localStorage.setItem("sc-grade",String(v))}catch(e){}drawChips()};chips.append(b)}};
+drawChips();
+
+const setStatus=(t,err)=>{const s=$("status");s.textContent=t||"";s.classList.toggle("err",!!err)};
+
+let srcImg=null,rot=0;
+async function loadImg(file){
+  const url=URL.createObjectURL(file);
+  try{return await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url})}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),0)}
+}
+async function drawRotated(max){
+  const w=srcImg.naturalWidth,h=srcImg.naturalHeight,side=rot%180!==0;
+  const r=Math.min(1,max/Math.max(w,h)),dw=Math.round(w*r),dh=Math.round(h*r);
+  const c=document.createElement("canvas");c.width=side?dh:dw;c.height=side?dw:dh;
+  const g=c.getContext("2d");g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(srcImg,-dw/2,-dh/2,dw,dh);
+  return await new Promise(ok=>c.toBlob(b=>ok(b),"image/jpeg",.85));
+}
+async function makeBlob(){
+  const w=srcImg.naturalWidth,h=srcImg.naturalHeight,side=rot%180!==0;
+  const max=1600,r=Math.min(1,max/Math.max(w,h)),dw=Math.round(w*r),dh=Math.round(h*r);
+  const c=document.createElement("canvas");c.width=side?dh:dw;c.height=side?dw:dh;
+  const g=c.getContext("2d");g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(srcImg,-dw/2,-dh/2,dw,dh);
+  blob=await new Promise(ok=>c.toBlob(b=>ok(b),"image/jpeg",.88));
+  const p=$("preview");if(p.src)URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(blob);p.hidden=false;$("ph").hidden=true;$("rot").hidden=false;
+}
+async function onPick(e){
+  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  setStatus("写真を準備しています…");
+  try{
+    srcImg=await loadImg(f);rot=0;await makeBlob();
+    $("go").disabled=false;setStatus("学年をえらんで「答えと解き方を見る」を押してね（写真の向きは自動で直します）");
+  }catch(err){setStatus("この写真は読みこめませんでした。別の写真でためしてください。",true)}
+}
+$("rot").addEventListener("click",async()=>{if(!srcImg||busy)return;rot=(rot+90)%360;await makeBlob();$("result").textContent=""});
+$("cam").addEventListener("change",onPick);$("lib").addEventListener("change",onPick);
+
+let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
+const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
+class ApiError extends Error{constructor(code){super(code);this.code=code}}
+async function api(path,body,signal){
+  let r;
+  try{r=await fetch(path,{method:"POST",signal,headers:{"content-type":"application/json","x-app-pass":pass},body:JSON.stringify(body||{})})}
+  catch(e){if(e&&e.name==="AbortError")throw new ApiError("cancelled");throw new ApiError("network")}
+  if(r.status===401){try{localStorage.removeItem("sc-pass")}catch(e){}pass="";showGate("合言葉がちがうようです。もう一度入れてください。");throw new ApiError("pass")}
+  if(r.status===429)throw new ApiError("busy");
+  if(!r.ok)throw new ApiError("failed");
+  return r.json();
+}
+$("gateForm").addEventListener("submit",async e=>{
+  e.preventDefault();const v=$("pass").value.trim();if(!v)return;
+  pass=v;$("gateMsg").textContent="確かめています…";$("gateMsg").classList.remove("err");
+  try{await api("/api/check");try{localStorage.setItem("sc-pass",v)}catch(e){}$("gate").hidden=true;$("pass").value=""}
+  catch(err){if(err.code!=="pass")showGate("つながりませんでした。少し待ってからもう一度ためしてください。")}
+});
+if(!pass)showGate();
+const toB64=b=>new Promise((ok,ng)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=ng;fr.readAsDataURL(b)});
+
+function parse(text){
+  const a=text.indexOf("{"),b=text.lastIndexOf("}");
+  if(a<0||b<a)throw new Error("format");
+  return JSON.parse(text.slice(a,b+1));
+}
+
+const checkSvg=()=>{const ns="http://www.w3.org/2000/svg";const s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 46 46");s.setAttribute("class","mark");s.setAttribute("aria-hidden","true");const c=document.createElementNS(ns,"circle");c.setAttribute("cx","23");c.setAttribute("cy","23");c.setAttribute("r","19");c.setAttribute("fill","none");c.setAttribute("stroke","var(--red)");c.setAttribute("stroke-width","4");s.append(c);return s};
+const list=(tag,cls,items)=>{const l=el(tag,cls);for(const t of items||[])l.append(el("li",null,t));return l};
+const box=(title,items,warn)=>{if(!items||!items.length)return null;const b=el("div","box"+(warn?" warn":""));b.append(el("h4",null,title),list("ul",null,items));return b};
+
+const NS="http://www.w3.org/2000/svg",FW=480;
+const S=(tag,a,t)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,String(a[k]));if(t!=null)e.textContent=String(t);return e};
+const N=(v,d)=>{const n=Number(v);return Number.isFinite(n)?n:d};
+const T=v=>v==null?"":String(v);
+const isQ=t=>/[?？]/.test(t);
+const txt=(x,y,t,cls,anchor)=>S("text",{x,y,"text-anchor":anchor||"middle",class:(cls||"")+(isQ(t)?" fq":"")},t);
+const badge=(x,y,n,cls)=>{const g=S("g",{});g.append(S("circle",{cx:x,cy:y,r:12,class:cls}),S("text",{x,y:y+5.5,"text-anchor":"middle",class:"bn"},n));return g};
+/* 図は「段階」に分けて組み立てる。stage番号ごとに少しずつ見せ、talkで子どもに話しかける */
+function Fig(){const nodes=[],talks=[];return{nodes,talks,add(st,...els){for(const e of els){e.setAttribute("data-s",st);nodes.push(e)}},say(st,t){talks[st]=t}}}
+function brace(F,st,x1,x2,y,label){F.add(st,S("path",{d:`M${x1} ${y} v12 H${x2} v-12`,class:"sr"}));if(label)F.add(st,txt((x1+x2)/2,y+38,label,"big"))}
+function chip(F,st,x,y,label,cls){const w=label.length*19+28;F.add(st,S("rect",{x,y,width:w,height:34,rx:17,class:cls}),S("text",{x:x+w/2,y:y+23,"text-anchor":"middle",class:"cw"},label));return w}
+
+function figIntervals(f){
+  const F=Fig(),n=Math.max(1,Math.min(99,Math.round(N(f.items,3)))),g=Math.max(0,Math.min(n+1,Math.round(N(f.gaps,n-1)))),L=T(f.itemLabel)||"もの";
+  const all=n<=8,seq=all?Array.from({length:n},(_,i)=>i):[0,1,2,"…",n-1];
+  const cnt=seq.length,gw=all?Math.min(60,440/(1.45*cnt+cnt-1)):34,iw=all?gw*1.45:48,dw=44;
+  const Y=46;let x=20,gi=0;const firstItem={},firstGap={};
+  seq.forEach((s,k)=>{
+    if(k){
+      if(s==="…"){F.add(1,txt(x+dw/2,Y+30,"……","sm"));x+=dw;return}
+      if(seq[k-1]==="…"){F.add(1,txt(x+dw/2,Y+30,"……","sm"));x+=dw}
+      else{gi++;F.add(1,S("rect",{x,y:Y+14,width:gw,height:16,rx:4,class:"gp"}));F.add(1,badge(x+gw/2,Y+70,s===n-1&&!all?g:gi,"bo"));if(gi===1){firstGap.x=x}x+=gw}
+    }
+    if(s==="…")return;
+    F.add(0,S("rect",{x,y:Y,width:iw,height:44,rx:8,class:"it"}),S("text",{x:x+iw/2,y:Y+29,"text-anchor":"middle",class:"bn"},s+1));
+    if(k===0)firstItem.x=x;
+    x+=iw;
+  });
+  if(f.itemText)F.add(0,S("path",{d:`M${firstItem.x+2} ${Y-4} v-6 H${firstItem.x+iw-2} v6`,class:"cb"}),txt(firstItem.x+iw/2,Y-16,T(f.itemText),"lb"));
+  if(f.gapText&&firstGap.x!=null)F.add(1,S("path",{d:`M${firstGap.x+1} ${Y+8} v-6 H${firstGap.x+gw-1} v6`,class:"cbo"}),txt(firstGap.x+gw/2,Y-16,T(f.gapText),"lo"));
+  const right=x;brace(F,2,20,right,Y+92,T(f.totalText)||"?");
+  let cx=20;cx+=chip(F,0,cx,Y+150,`${L} ${n}こ`,"ci")+10;chip(F,1,cx,Y+150,`あいだ ${g}こ`,"co");
+  const t=f.talk||{};
+  F.say(0,T(t.items)||`まず ${L}を かぞえよう。1、2、3…… ${n}こ あるね。`);
+  F.say(1,T(t.gaps)||(g===n-1?`つぎは あいだ（オレンジ）を かぞえよう。${g}こ だね。${L}より 1こ すくないよ。`:`つぎは あいだ（オレンジ）を かぞえよう。${g}こ あるね。`));
+  F.say(2,T(t.total)||`さいごに、${L}の ながさと あいだの ながさを あわせると、はしから はしまでの ながさに なるよ。`);
+  return{h:Y+196,...F};
+}
+const PC=["c0","c1","c2","c3"];
+function figTape(f){
+  const F=Fig(),rows=(f.rows||[]).slice(0,4).map(r=>({label:T(r.label),total:T(r.total),talk:T(r.talk),parts:(r.parts||[]).slice(0,8).map(p=>({t:T(p.text),v:Math.max(0,N(p.value,1))}))})).filter(r=>r.parts.length);
+  if(!rows.length)return null;
+  const max=Math.max(...rows.map(r=>r.parts.reduce((s,p)=>s+p.v,0)))||1,sc=(FW-40)/max,line=f.style==="line";let y=6;
+  rows.forEach((r,ri)=>{
+    if(r.label){F.add(ri,txt(20,y+20,r.label,"lb","start"));y+=30}
+    let x=20;
+    r.parts.forEach((p,i)=>{const w=p.v*sc,q=isQ(p.t);
+      if(line){F.add(ri,S("line",{x1:x,y1:y+34,x2:x+w,y2:y+34,class:q?"lnq":"ln "+PC[i%4]}),S("line",{x1:x,y1:y+22,x2:x,y2:y+46,class:"s"}),S("line",{x1:x+w,y1:y+22,x2:x+w,y2:y+46,class:"s"}));if(p.t)F.add(ri,txt(x+w/2,y+14,p.t,"big"))}
+      else{F.add(ri,S("rect",{x,y,width:w,height:46,rx:6,class:q?"tq":"tp "+PC[i%4]}));if(p.t)F.add(ri,txt(x+w/2,y+31,p.t,"big"))}
+      x+=w});
+    y+=56;
+    if(r.total){brace(F,ri,20,x,y-4,r.total);y+=52}
+    F.say(ri,r.talk||(ri===0?`${r.label||"テープ"}の ながさを 見てみよう。`:`${r.label||"つぎの テープ"}と くらべてみよう。`)+(r.parts.some(p=>isQ(p.t))?" 「?」の ところが もとめる ところだよ。":""));
+  });
+  return{h:y+4,...F};
+}
+function figNumberline(f){
+  const F=Fig();let min=N(f.min,0),max=N(f.max,10);if(max<=min)max=min+10;
+  let step=N(f.step,1);if(step<=0)step=1;if((max-min)/step>40)step=Math.ceil((max-min)/20);
+  const X=v=>20+(v-min)/(max-min)*(FW-40),Y=110,cnt=Math.round((max-min)/step),every=cnt>20?5:cnt>12?2:1;
+  F.add(0,S("line",{x1:14,y1:Y,x2:FW-8,y2:Y,class:"s"}),S("path",{d:`M${FW-16} ${Y-6} L${FW-8} ${Y} L${FW-16} ${Y+6}`,class:"s"}));
+  for(let i=0;i<=cnt;i++){const v=+(min+i*step).toFixed(6),big=i%every===0;F.add(0,S("line",{x1:X(v),y1:Y-(big?10:5),x2:X(v),y2:Y+(big?10:5),class:"s"}));if(big)F.add(0,txt(X(v),Y+32,String(v),"sm"))}
+  const marks=(f.marks||[]).slice(0,8),jumps=(f.jumps||[]).slice(0,6);
+  const mk=(st,m,cls)=>{const x=X(N(m.at,min));F.add(st,S("circle",{cx:x,cy:Y,r:8,class:cls}));if(m.text)F.add(st,txt(x,Y+60,T(m.text),"big"))};
+  if(marks[0])mk(0,marks[0],"mb");
+  F.say(0,T(f.talkStart)||(marks[0]?`まず ${T(marks[0].text)}の ところを 見つけよう。`:"すうちょくせんを 見てみよう。"));
+  jumps.forEach((j,i)=>{const a=X(N(j.from,min)),b=X(N(j.to,min)),h=Math.min(90,30+Math.abs(b-a)/3),st=i+1;
+    F.add(st,S("path",{d:`M${a} ${Y-6} Q${(a+b)/2} ${Y-6-h*2} ${b} ${Y-6}`,class:"jp"}),S("path",{d:`M${b+(b>a?-9:9)} ${Y-18} L${b} ${Y-6} L${b+(b>a?1:-1)} ${Y-21}`,class:"jp"}));
+    if(j.text)F.add(st,txt((a+b)/2,Y-h-14,T(j.text),"lo big"));
+    F.say(st,T(j.talk)||`${T(j.text)||"ジャンプ"}して すすむよ。`)});
+  const last=jumps.length+(marks.length>1?1:0);
+  if(marks.length>1){marks.slice(1).forEach(m=>mk(last,m,"mq"));F.say(last,T(f.talkEnd)||"ついた ところが こたえの 数だよ。")}
+  return{h:Y+72,...F};
+}
+function figDots(f){
+  const F=Fig(),cols=Math.max(1,Math.min(10,Math.round(N(f.cols,5)))),cell=30,pad=8,gs=(f.groups||[]).slice(0,12);
+  if(!gs.length)return null;
+  const step=gs.length<=6,anyCross=gs.some(g=>N(g.crossed,0)>0);
+  let x=10,y=6,rowH=0;
+  gs.forEach((g,gi)=>{
+    const st=step?gi:0,c=Math.max(0,Math.min(60,Math.round(N(g.count,0)))),cr=Math.max(0,Math.min(c,Math.round(N(g.crossed,0)))),cc=Math.min(cols,Math.max(1,c)),rws=Math.max(1,Math.ceil(c/cols));
+    const gw=cc*cell+pad*2,bh=rws*cell+pad*2,gh=bh+(g.label?52:30);
+    if(x+gw>FW-6&&x>10){x=10;y+=rowH+10;rowH=0}
+    F.add(st,S("rect",{x,y,width:gw,height:bh,rx:12,class:"gb "+PC[gi%4]}));
+    for(let i=0;i<c;i++){const cx=x+pad+(i%cols)*cell+cell/2,cy=y+pad+Math.floor(i/cols)*cell+cell/2;F.add(st,S("circle",{cx,cy,r:11,class:"dot"}));if(i>=c-cr)F.add(step?gs.length:1,S("path",{d:`M${cx-10} ${cy-10}L${cx+10} ${cy+10}M${cx+10} ${cy-10}L${cx-10} ${cy+10}`,class:"xr"}))}
+    if(g.label)F.add(st,txt(x+gw/2,y+bh+22,T(g.label),"lb"));
+    F.add(st,txt(x+gw/2,y+bh+(g.label?46:22),`${c}こ`,"sm"));
+    if(step)F.say(gi,T(g.talk)||`${T(g.label)||(gi+1)+"つめ"}は ${c}こ。いっしょに かぞえてみよう。`);
+    x+=gw+12;rowH=Math.max(rowH,gh);
+  });
+  if(!step)F.say(0,"ぜんぶの まとまりを 見てみよう。1つの まとまりに いくつ あるかな？");
+  if(anyCross)F.say(step?gs.length:1,T(f.talkCross)||"×が ついたのは なくなった ぶんだよ。のこりを かぞえよう。");
+  return{h:y+rowH+6,...F};
+}
+function drawFigure(f){
+  if(!f||typeof f!=="object"||!f.type||f.type==="none")return null;
+  let g=null;
+  try{g=f.type==="tape"?figTape(f):f.type==="intervals"?figIntervals(f):f.type==="numberline"?figNumberline(f):f.type==="dots"?figDots(f):null}catch(e){g=null}
+  if(!g)return null;
+  const svg=S("svg",{viewBox:`0 0 ${FW} ${Math.ceil(g.h)}`,role:"img","aria-label":T(f.caption)||"問題の図"});svg.append(...g.nodes);
+  const last=Math.max(0,...g.nodes.map(n=>+n.getAttribute("data-s")),g.talks.length-1);
+  const w=el("figure","fig"),bub=el("p","bub"),ctl=el("div","fctl"),prev=el("button","btn","もどる"),next=el("button","btn nx","つぎへ"),cnt=el("span","fc");
+  prev.type=next.type="button";
+  let cur=0;
+  const show=k=>{cur=Math.max(0,Math.min(last,k));
+    for(const n of g.nodes){const s=+n.getAttribute("data-s");n.style.display=s<=cur?"":"none";n.classList.remove("pop");if(s===cur){void n.getBoundingClientRect();n.classList.add("pop")}}
+    let t="";for(let i=cur;i>=0&&!t;i--)t=g.talks[i]||"";bub.textContent=t;bub.hidden=!t;
+    cnt.textContent=`${cur+1} / ${last+1}`;prev.disabled=cur===0;next.disabled=cur===last;next.textContent=cur===last?"おわり":"つぎへ"};
+  prev.onclick=()=>show(cur-1);next.onclick=()=>show(cur+1);
+  w.append(bub,svg);if(last>0){ctl.append(prev,cnt,next);w.append(ctl)}
+  if(f.caption)w.append(el("figcaption",null,f.caption));
+  show(0);return w;
+}
+
+function render(data,fromHistory){
+  const r=$("result");r.textContent="";
+  if(!data.readable||!data.problems||!data.problems.length){
+    const c=el("div","card");c.append(el("h3",null,"読み取れませんでした"),el("p",null,data.reason||"もう少し近づいて、明るいところで撮り直してみてください。"));r.append(c);return;
+  }
+  if(data.grade_guess&&!grade)r.append(el("p","note",`学年の見立て：${data.grade_guess}`));
+  data.problems.forEach((p,i)=>{
+    const c=el("article","card");c.append(checkSvg());
+    c.append(el("h3",null,data.problems.length>1?`問題 ${i+1}`:"読み取った問題"),el("p","q",p.question));
+    const a=el("div","ans");const v=el("span","val hide",p.answer);v.setAttribute("aria-label","答えはかくれています");
+    const show=el("button","btn","答えを見る");show.type="button";show.style.minHeight="44px";
+    show.onclick=()=>{v.classList.remove("hide");v.removeAttribute("aria-label");show.remove()};
+    a.append(el("span",null,"答え"),v,show);c.append(a);
+    const fg=drawFigure(p.figure);if(fg)c.append(el("h3",null,"図で考えよう"),fg);
+    if(p.steps&&p.steps.length){c.append(el("h3",null,"解き方"),list("ol","steps",p.steps))}
+    const t=box("おうちの人へ：教え方のコツ",p.teach);if(t)c.append(t);
+    const w=box("つまずきやすいところ",p.pitfalls,true);if(w)c.append(w);
+    const row=el("div","row");const easy=el("button","btn","もっとかんたんに説明して");easy.type="button";
+    const out=el("div","easy");easy.onclick=()=>simpler(p,easy,out);row.append(easy);c.append(row,out);
+    r.append(c);
+  });
+  if(!fromHistory)saveHistory(data);
+}
+
+async function solve(){
+  if(busy||!blob)return;
+  if(!pass){showGate();return}
+  busy=true;$("go").disabled=true;$("result").textContent="";
+  setStatus("問題を読んでいます…");
+  const slow=setTimeout(()=>setStatus("解き方をまとめています…"),9000);
+  let cost=0;
+  try{
+    // 向きの判定（Haiku）と問題の読み取り（Sonnet）を同時に始める。向きが正しければ待ち時間は増えない
+    const g=grade;
+    let main=new AbortController();
+    const mainP=toB64(blob).then(img=>api("/api/solve",{image:img,grade:g},main.signal));mainP.catch(()=>{});
+    let deg=0;
+    try{
+      const o=await api("/api/orient",{image:await toB64(await drawRotated(640))});
+      deg=o.deg||0;cost+=o.cost||0;
+    }catch(e){if(e.code==="pass")throw e;deg=0}
+    let res;
+    if(deg){
+      main.abort();rot=(rot+deg)%360;await makeBlob();
+      setStatus("写真の向きを直しました。問題を読んでいます…");
+      res=await api("/api/solve",{image:await toB64(blob),grade:g});
+    }else res=await mainP;
+    cost+=res.cost||0;
+    render(res.data);setStatus("");
+    const n=el("p","note",`この問題の費用：約${cost.toFixed(1)}円`);$("result").append(n);
+  }catch(e){
+    if(e.code==="pass")setStatus("合言葉を入れてから、もう一度押してください。",true);
+    else if(e.code==="busy")setStatus("少し混んでいます。1分ほど待ってからもう一度押してください。",true);
+    else if(e.code==="network")setStatus("インターネットにつながっていないようです。",true);
+    else setStatus("うまく読み取れませんでした。もう一度押すか、写真を撮り直してください。",true);
+  }finally{clearTimeout(slow);busy=false;$("go").disabled=!blob}
+}
+$("go").addEventListener("click",solve);
+
+async function simpler(p,btn,out){
+  btn.disabled=true;out.textContent="考えています…";
+  try{
+    const r=await api("/api/simpler",{question:p.question,answer:p.answer,grade});
+    out.textContent=r.text;btn.remove();
+  }catch(e){out.textContent=e.code==="pass"?"合言葉を入れてから、もう一度押してください。":"うまく作れませんでした。もう一度押してください。";btn.disabled=false}
+}
+
+const HK="sc-history";
+function loadHistory(){try{return JSON.parse(localStorage.getItem(HK)||"[]")}catch(e){return[]}}
+function saveHistory(data){
+  const h=loadHistory();h.unshift({t:Date.now(),g:grade,data});
+  try{localStorage.setItem(HK,JSON.stringify(h.slice(0,10)))}catch(e){}
+  drawHistory();
+}
+function drawHistory(){
+  const h=loadHistory();$("hist").hidden=!h.length;const ul=$("histList");ul.textContent="";
+  for(const it of h){
+    const p=it.data&&it.data.problems&&it.data.problems[0];if(!p)continue;
+    const li=el("li");const b=el("button");b.type="button";
+    const d=new Date(it.t);b.append(el("span",null,p.question.length>40?p.question.slice(0,40)+"…":p.question),el("small",null,`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`));
+    b.onclick=()=>{render(it.data,true);$("result").scrollIntoView({behavior:"smooth",block:"start"})};
+    li.append(b);ul.append(li);
+  }
+}
+drawHistory();
+}
+</script>
+</body>
+</html>

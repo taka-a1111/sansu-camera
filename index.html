@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09b -->
+<!-- BUILD_TAG: 2026-12-09c -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -126,6 +126,7 @@ ol.steps li{margin:6px 0}
 .fig .cb{stroke:#3d8fd1;stroke-width:2.5;fill:none}.fig .cbo{stroke:#e8901a;stroke-width:2.5;fill:none}
 .fig .mb{fill:#3d8fd1}.fig .mq{fill:var(--red)}.fig .jp{stroke:#f5a623;stroke-width:4;fill:none;stroke-linecap:round}
 .fig .gb{stroke:var(--line);stroke-width:2}.fig .dot{fill:#fff;stroke:#3d8fd1;stroke-width:3}.fig .xr{stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+.fig .rg{fill:none;stroke:#3d8fd1;opacity:.9}.fig .rgh{stroke:#f5a623}.fig .ovl{fill:var(--red);opacity:.18}
 .fig .pop{animation:pop .45s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .fig g,.fig rect,.fig circle,.fig path,.fig line,.fig text{transform-box:fill-box}
@@ -153,7 +154,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09b</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09c</small></footer>
 </div>
 
 <script>
@@ -271,6 +272,50 @@ function figIntervals(f){
   F.say(2,T(t.total)||`さいごに、${L}の ながさと あいだの ながさを あわせると、はしから はしまでの ながさに なるよ。`);
   return{h:Y+196,...F};
 }
+/* つながる輪（リング・くさり）や、のりしろで重ねてつなぐテープ。1こ目はまるごと、2こ目からは「ふえる分」だけ長くなることを見せる */
+function figChain(f){
+  const F=Fig(),n=Math.max(1,Math.min(99,Math.round(N(f.items,3)))),ring=f.shape!=="tape",L=T(f.itemLabel)||(ring?"リング":"テープ");
+  const size=Math.max(0.1,N(f.size,8)),stepV=Math.max(0.05,Math.min(size,N(f.step,ring?size*0.75:size*0.7)));
+  const sizeT=T(f.sizeText)||String(size),stepT=T(f.stepText)||String(stepV);
+  const all=n<=7,shown=all?Array.from({length:n},(_,i)=>i):[0,1,2,"…",n-1];
+  const r=stepV/size,D=Math.min(ring?120:160,all?440/(1+(n-1)*r):(440-40)/(2+2*r)),st=D*r,d=ring?D*N(f.innerValue,stepV)/size:0,dots=40;
+  const H=ring?D:44,top=ring?40:46,cy=top+H/2;
+  let x=20;const pos=[];
+  shown.forEach((s,k)=>{
+    if(s==="…"){const dx=pos[pos.length-1].x+D;pos.push({dots:dx});x=dx+dots;return}
+    pos.push({i:s,x});if(k<shown.length-1&&shown[k+1]!=="…")x+=st});
+  const right=pos.filter(p=>p.i!=null).pop().x+D;
+  const stageOf=i=>i===0?0:i===1?1:2;
+  pos.forEach((p,k)=>{
+    if(p.dots!=null){F.add(2,txt(p.dots+dots/2,cy+6,"……","sm"));return}
+    void k;
+    const st0=stageOf(p.i),hl=p.i===1;
+    if(ring){const r=(D+d)/4,w=(D-d)/2;F.add(st0,S("circle",{cx:p.x+D/2,cy,r,class:"rg"+(hl?" rgh":""),"stroke-width":Math.max(4,w)}))}
+    else F.add(st0,S("rect",{x:p.x,y:top,width:D,height:H,rx:4,class:"tp "+(hl?"c1":"c0"),"fill-opacity":.85}));
+    const lastShown=k===pos.length-1;
+    F.add(st0,S("text",{x:ring?p.x+D/2:p.x+(lastShown?D/2:st/2),y:ring?top-8:top+H/2+6,"text-anchor":"middle",class:"sm"},p.i+1));
+  });
+  // 1こ目の大きさ（外がわ・内がわ、または長さ）
+  const x0=pos[0].x;
+  F.add(0,S("path",{d:`M${x0} ${cy+H/2+10} v8 M${x0} ${cy+H/2+14} H${x0+D} M${x0+D} ${cy+H/2+10} v8`,class:"cb"}),txt(x0+D/2,cy+H/2+38,sizeT,"lb"));
+  if(ring&&f.innerText){const a=x0+(D-d)/2;F.add(0,S("path",{d:`M${a} ${cy} H${a+d}`,class:"cb"}),txt(x0+D/2,cy-6,T(f.innerText),"lb"))}
+  if(!ring&&f.overlapText&&pos[1]&&pos[1].i===1){const ox=pos[1].x,ow=x0+D-ox;F.add(1,S("rect",{x:ox,y:top-4,width:ow,height:H+8,class:"ovl"}),txt(ox+ow/2,top-12,T(f.overlapText),"fq"))}
+  // ふえる分（2こ目から）
+  const by=cy+H/2+56;let bi=0;
+  F.add(0,S("rect",{x:x0,y:by,width:D,height:14,rx:4,class:"it"}));
+  pos.forEach(p=>{if(p.i==null||p.i===0)return;const bx=p.x+D-st;bi++;
+    F.add(p.i===1?1:2,S("rect",{x:bx+1,y:by,width:st-2,height:14,rx:4,class:"gp"}));
+    if(p.i===1||all)F.add(p.i===1?1:2,txt(bx+st/2,by+36,stepT,"lo"));});
+  F.add(0,txt(x0+D/2,by+36,sizeT,"lb"));
+  brace(F,3,x0,right,by+48,T(f.totalText)||"?");
+  let cx=20;cx+=chip(F,0,cx,by+106,`${L} ${n}こ`,"ci")+10;if(n>1)chip(F,2,cx,by+106,`${stepT} が ${n-1}回`,"co");
+  const t=f.talk||{};
+  F.say(0,T(t.first)||(ring&&f.innerText?`まず ${L} 1こを 見よう。外がわの はばは ${sizeT}、内がわの はばは ${T(f.innerText)} だね。`:`まず ${L} 1こを 見よう。ながさは ${sizeT} だね。`));
+  F.say(1,T(t.second)||(ring?`2こ目を つなぐと 重なる ところが あるから、ながく なるのは ${sizeT} ではなく ${stepT}（内がわの はば）だけ だよ。`:`2こ目は ${T(f.overlapText)||"のりしろ"}の ぶん 重なるから、ながく なるのは ${stepT} だけ だよ。`));
+  F.say(2,T(t.rest)||`3こ目からも、1こ つなぐごとに ${stepT} ずつ ながく なるよ。ふえるのは ${n-1}回（${L}の 数より 1回 すくない）だね。`);
+  F.say(3,T(t.total)||`さいごに、1こ目の ${sizeT} と、ふえた ぶんを あわせると、はしから はしまでの ながさに なるよ。`);
+  return{h:by+150,...F};
+}
 const PC=["c0","c1","c2","c3"];
 function figTape(f){
   const F=Fig(),rows=(f.rows||[]).slice(0,4).map(r=>({label:T(r.label),total:T(r.total),talk:T(r.talk),parts:(r.parts||[]).slice(0,8).map(p=>({t:T(p.text),v:Math.max(0,N(p.value,1))}))})).filter(r=>r.parts.length);
@@ -330,7 +375,7 @@ function figDots(f){
 function drawFigure(f){
   if(!f||typeof f!=="object"||!f.type||f.type==="none")return null;
   let g=null;
-  try{g=f.type==="tape"?figTape(f):f.type==="intervals"?figIntervals(f):f.type==="numberline"?figNumberline(f):f.type==="dots"?figDots(f):null}catch(e){g=null}
+  try{g=f.type==="tape"?figTape(f):f.type==="intervals"?figIntervals(f):f.type==="numberline"?figNumberline(f):f.type==="dots"?figDots(f):f.type==="chain"?figChain(f):null}catch(e){g=null}
   if(!g)return null;
   const svg=S("svg",{viewBox:`0 0 ${FW} ${Math.ceil(g.h)}`,role:"img","aria-label":T(f.caption)||"問題の図"});svg.append(...g.nodes);
   const last=Math.max(0,...g.nodes.map(n=>+n.getAttribute("data-s")),g.talks.length-1);

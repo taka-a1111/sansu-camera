@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09k -->
+<!-- BUILD_TAG: 2026-12-09l -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -166,7 +166,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09k</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09l</small></footer>
 </div>
 
 <script>
@@ -221,7 +221,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=
 window.addEventListener("appinstalled",()=>{$("inst").hidden=true;installEvt=null});
 $("instBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$("inst").hidden=true});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-const PAGE_BUILD="2026-12-09k";
+const PAGE_BUILD="2026-12-09l";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}

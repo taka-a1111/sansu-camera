@@ -1,4 +1,8 @@
 import {checkPass,readJson,validImage,callClaude,sendError,solvePrompt,MODEL_SOLVE} from "../lib/common.js";
+import {jsonrepair} from "jsonrepair";
+// AIが中身を文字列のJSONにして返したり、JSONが少し崩れていたりしても読めるようにする
+const loose=t=>{try{return JSON.parse(t)}catch(e){}try{return JSON.parse(jsonrepair(t))}catch(e){return undefined}};
+const deep=v=>{if(typeof v==="string"){const t=v.trim();if((t.startsWith("{")&&t.endsWith("}"))||(t.startsWith("[")&&t.endsWith("]"))){const p=loose(t);if(p!==undefined)return deep(p)}return v}if(Array.isArray(v))return v.map(deep);if(v&&typeof v==="object"){const o={};for(const k in v)o[k]=deep(v[k]);return o}return v};
 // 問題を読み取り、答え・解き方・図・教え方を返す（Sonnet 5.5）。ツールの入力として受け取るので、必ず正しいJSONになる
 const TOOL={name:"submit_explanation",description:"読み取った算数の問題と、その答え・解き方・図・教え方を提出する",
   input_schema:{type:"object",properties:{
@@ -17,9 +21,9 @@ export default async function handler(req,res){
   try{
     const r=await callClaude(req,{model:MODEL_SOLVE,maxTokens:8000,image,tool:TOOL,
       text:solvePrompt(g)+"\n結果は、文章では返さず、必ず submit_explanation ツールを1回だけ呼んで提出する（上の形式のJSONをそのままツールの入力にする）。"});
-    let data=r.input&&typeof r.input==="object"?r.input:null;
-    if(!data&&r.text){const a=r.text.indexOf("{"),b=r.text.lastIndexOf("}");if(a>=0&&b>a){try{data=JSON.parse(r.text.slice(a,b+1))}catch(e){}}}
-    if(data&&typeof data.problems==="string"){try{data.problems=JSON.parse(data.problems)}catch(e){}}
+    let data=r.input&&typeof r.input==="object"?deep(r.input):null;
+    if(!data&&r.text){const a=r.text.indexOf("{"),b=r.text.lastIndexOf("}");if(a>=0&&b>a){const p=loose(r.text.slice(a,b+1));if(p&&typeof p==="object")data=deep(p)}}
+    if(data&&typeof data.problems==="string")data.problems=loose(data.problems);
     if(data&&!Array.isArray(data.problems)&&data.readable===false)data.problems=[];
     if(!data||!Array.isArray(data.problems)){console.error("solve: bad data",JSON.stringify(data).slice(0,300));console.error("solve: no data",r.stop,(r.text||"").slice(0,300));throw Object.assign(new Error("format"),{status:502,reason:r.stop==="max_tokens"?"long":"format"})}
     try{console.log("figures",JSON.stringify(data.problems.map(p=>p&&p.figure)).slice(0,2000))}catch(e){}

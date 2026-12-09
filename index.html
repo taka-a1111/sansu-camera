@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09c -->
+<!-- BUILD_TAG: 2026-12-09d -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -154,7 +154,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09c</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09d</small></footer>
 </div>
 
 <script>
@@ -372,11 +372,15 @@ function figDots(f){
   if(anyCross)F.say(step?gs.length:1,T(f.talkCross)||"×が ついたのは なくなった ぶんだよ。のこりを かぞえよう。");
   return{h:y+rowH+6,...F};
 }
+const FT={ring:"chain",rings:"chain",link:"chain",chain:"chain",tape:"tape",line:"tape",segment:"tape",intervals:"intervals",interval:"intervals",numberline:"numberline",number_line:"numberline",dots:"dots",dot:"dots"};
 function drawFigure(f){
-  if(!f||typeof f!=="object"||!f.type||f.type==="none")return null;
+  if(!f||typeof f!=="object"||!f.type)return null;
+  const ty=String(f.type).trim().toLowerCase();if(ty==="none")return null;
+  if(!FT[ty]){const w=el("p","note",`図の種類「${f.type}」はまだ描けません`);return w}
+  if(ty==="line"&&!f.style)f.style="line";f.type=FT[ty];
   let g=null;
   try{g=f.type==="tape"?figTape(f):f.type==="intervals"?figIntervals(f):f.type==="numberline"?figNumberline(f):f.type==="dots"?figDots(f):f.type==="chain"?figChain(f):null}catch(e){g=null}
-  if(!g)return null;
+  if(!g){console.error("figure failed",f);return el("p","note",`図をかけませんでした（種類：${f.type}）`)}
   const svg=S("svg",{viewBox:`0 0 ${FW} ${Math.ceil(g.h)}`,role:"img","aria-label":T(f.caption)||"問題の図"});svg.append(...g.nodes);
   const last=Math.max(0,...g.nodes.map(n=>+n.getAttribute("data-s")),g.talks.length-1);
   const w=el("figure","fig"),bub=el("p","bub"),ctl=el("div","fctl"),prev=el("button","btn","もどる"),next=el("button","btn nx","つぎへ"),cnt=el("span","fc");

@@ -12,6 +12,7 @@ export default async function handler(req,res){
     let data=null;
     if(a>=0&&b>a){try{data=JSON.parse(r.text.slice(a,b+1))}catch(e){data=null}}
     if(!data){console.error("solve: not json",r.text.slice(0,300));throw Object.assign(new Error("format"),{status:502,reason:"format"})}
+    try{console.log("figures",JSON.stringify((data.problems||[]).map(p=>p&&p.figure)).slice(0,2000))}catch(e){}
     res.status(200).json({data,cost:r.cost});
   }catch(e){sendError(res,e)}
 }

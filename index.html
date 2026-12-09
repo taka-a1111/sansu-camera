@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09e -->
+<!-- BUILD_TAG: 2026-12-09f -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,7 +15,7 @@
    PICTURE: ノートのページそのものが撮影枠。結果は赤ペンで丸つけされたノート
    COLOUR/TYPE: 白い方眼紙・鉛筆の黒・赤ペン・水色の罫線／Noto Sans JP 900と400
    LAYOUT: 1列。撮影枠→学年→とくボタン→結果カード */
-:root{color-scheme:light dark;--bg:light-dark(#fbfdff,#14181d);--grid:light-dark(#d9e9f6,#22303c);--ink:light-dark(#22262b,#e9edf1);--sub:light-dark(#5c6670,#9fb0bf);--red:light-dark(#d9361e,#ff7a63);--sky:light-dark(#2f7fc1,#7cc0f5);--card:light-dark(#ffffff,#1b2127);--line:light-dark(#c9dbea,#2c3a46)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfdff,#14181d);--grid:light-dark(#d9e9f6,#22303c);--ink:light-dark(#22262b,#e9edf1);--sub:light-dark(#4a535c,#c3d0dc);--red:light-dark(#d9361e,#ff7a63);--sky:light-dark(#2f7fc1,#7cc0f5);--card:light-dark(#ffffff,#1b2127);--line:light-dark(#c9dbea,#2c3a46)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.7 "Noto Sans JP","游ゴシック",YuGothic,"メイリオ",Meiryo,sans-serif;overflow-x:clip}
@@ -119,11 +119,12 @@ ol.steps li{margin:6px 0}
 .fig{margin:6px 0 14px;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
 .fig svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
 .fig text{fill:var(--ink);font-size:20px;font-family:"Noto Sans JP","游ゴシック",YuGothic,"メイリオ",sans-serif}
-.fig .sm{font-size:17px;fill:var(--sub)}.fig .big{font-size:22px;font-weight:700}.fig .lb{font-weight:700;fill:#2f7fc1}.fig .lo{font-weight:700;fill:#d9770b}
-.fig .fq{fill:var(--red);font-weight:900}.fig .bn{fill:#fff;font-size:17px;font-weight:900}.fig .cw{fill:#fff;font-size:18px;font-weight:700}
+.fig .sm{font-size:17px;fill:var(--sub)}.fig .big{font-size:22px;font-weight:700}.fig .lb{font-weight:700;fill:light-dark(#1f6fb2,#8fd0ff)}.fig .lo{font-weight:700;fill:light-dark(#b85f00,#ffbf6b)}
+.fig .dk{fill:#1b2430!important}.fig .dkq{fill:#b3220f!important;font-weight:900}.fig .frm{fill:none;stroke:var(--ink);stroke-width:2.5;opacity:.7}
+.fig .fq{fill:light-dark(#c92a14,#ff8f7a);font-weight:900}.fig .bn{fill:#fff;font-size:17px;font-weight:900}.fig .cw{fill:#fff;font-size:18px;font-weight:700}
 .fig .s{stroke:var(--ink);stroke-width:2;fill:none}.fig .sr{stroke:var(--red);stroke-width:3;fill:none}
 .fig .it{fill:#3d8fd1}.fig .gp{fill:#f5a623}.fig .bo{fill:#f5a623}.fig .ci{fill:#3d8fd1}.fig .co{fill:#e8901a}
-.fig .tp{stroke:var(--ink);stroke-width:2}.fig .tq{fill:color-mix(in srgb,var(--red) 12%,var(--card));stroke:var(--red);stroke-width:3;stroke-dasharray:8 5}
+.fig .tp{stroke:var(--ink);stroke-width:2}.fig .tq{fill:#fde0da;stroke:var(--red);stroke-width:3;stroke-dasharray:8 5}
 .fig .c0{fill:#cfe5f7}.fig .c1{fill:#fde3c2}.fig .c2{fill:#d4efd4}.fig .c3{fill:#f8d6e6}
 .fig .ln{stroke-width:7;stroke-linecap:round}.fig .ln.c0{stroke:#3d8fd1}.fig .ln.c1{stroke:#f5a623}.fig .ln.c2{stroke:#4caf50}.fig .ln.c3{stroke:#e06aa0}.fig .lnq{stroke:var(--red);stroke-width:7;stroke-dasharray:10 6}
 .fig .cb{stroke:#3d8fd1;stroke-width:2.5;fill:none}.fig .cbo{stroke:#e8901a;stroke-width:2.5;fill:none}
@@ -157,7 +158,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09e</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09f</small></footer>
 </div>
 
 <script>
@@ -206,7 +207,7 @@ async function onPick(e){
 $("rot").addEventListener("click",async()=>{if(!srcImg||busy)return;rot=(rot+90)%360;await makeBlob();$("result").textContent=""});
 $("cam").addEventListener("change",onPick);$("lib").addEventListener("change",onPick);
 
-const PAGE_BUILD="2026-12-09e";
+const PAGE_BUILD="2026-12-09f";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
@@ -253,27 +254,35 @@ function chip(F,st,x,y,label,cls){const w=label.length*19+28;F.add(st,S("rect",{
 
 function figIntervals(f){
   const F=Fig(),n=Math.max(1,Math.min(99,Math.round(N(f.items,3)))),g=Math.max(0,Math.min(n+1,Math.round(N(f.gaps,n-1)))),L=T(f.itemLabel)||"もの";
+  const ends=Math.max(0,g-(n-1)),lead=ends>=2,trail=ends>=1,frame=T(f.frameLabel);
   const all=n<=8,seq=all?Array.from({length:n},(_,i)=>i):[0,1,2,"…",n-1];
-  const cnt=seq.length,gw=all?Math.min(60,440/(1.45*cnt+cnt-1)):34,iw=all?gw*1.45:48,dw=44;
-  const Y=46;let x=20,gi=0;const firstItem={},firstGap={};
+  const cnt=seq.length,ngap=(all?cnt-1:2+1)+ends,dw=all?0:44;
+  const gw=Math.min(60,(440-dw)/(1.45*cnt+ngap)),iw=gw*1.45;
+  const Y=frame?66:56;let x=20,gi=0;const firstItem={},firstGap={};
+  const gap=(num)=>{gi++;F.add(1,S("rect",{x,y:Y+14,width:gw,height:16,rx:4,class:"gp"}));F.add(1,badge(x+gw/2,Y+70,num||gi,"bo"));if(gi===1)firstGap.x=x;x+=gw};
+  if(lead)gap(0);
   seq.forEach((s,k)=>{
     if(k){
       if(s==="…"){F.add(1,txt(x+dw/2,Y+30,"……","sm"));x+=dw;return}
-      if(seq[k-1]==="…"){F.add(1,txt(x+dw/2,Y+30,"……","sm"));x+=dw}
-      else{gi++;F.add(1,S("rect",{x,y:Y+14,width:gw,height:16,rx:4,class:"gp"}));F.add(1,badge(x+gw/2,Y+70,s===n-1&&!all?g:gi,"bo"));if(gi===1){firstGap.x=x}x+=gw}
+      gap(!all&&s===n-1?(trail?g-1:g):0);
     }
     if(s==="…")return;
     F.add(0,S("rect",{x,y:Y,width:iw,height:44,rx:8,class:"it"}),S("text",{x:x+iw/2,y:Y+29,"text-anchor":"middle",class:"bn"},s+1));
     if(k===0)firstItem.x=x;
     x+=iw;
   });
-  if(f.itemText)F.add(0,S("path",{d:`M${firstItem.x+2} ${Y-4} v-6 H${firstItem.x+iw-2} v6`,class:"cb"}),txt(firstItem.x+iw/2,Y-16,T(f.itemText),"lb"));
-  if(f.gapText&&firstGap.x!=null)F.add(1,S("path",{d:`M${firstGap.x+1} ${Y+8} v-6 H${firstGap.x+gw-1} v6`,class:"cbo"}),txt(firstGap.x+gw/2,Y-16,T(f.gapText),"lo"));
+  if(trail)gap(all?0:g);
+  if(frame)F.add(0,S("rect",{x:14,y:Y-12,width:x-8,height:68,rx:6,class:"frm"}));
+  // 大きさは、図の上に「見本」としてまとめて出す（細い図の上に書くと文字が重なるため）
+  let lx=20;const leg=(st,cls,label,tcls)=>{F.add(st,S("rect",{x:lx,y:6,width:18,height:18,rx:4,class:cls}),S("text",{x:lx+24,y:21,"text-anchor":"start",class:tcls},label));lx+=label.length*17+44};
+  leg(0,"it",`${L} ${T(f.itemText)}`.trim(),"lb");
+  if(g)leg(1,"gp",`あいだ ${T(f.gapText)}`.trim(),"lo");
+  if(frame)leg(0,"frm",frame,"sm");
   const right=x;brace(F,2,20,right,Y+92,T(f.totalText)||"?");
   let cx=20;cx+=chip(F,0,cx,Y+150,`${L} ${n}こ`,"ci")+10;chip(F,1,cx,Y+150,`あいだ ${g}こ`,"co");
   const t=f.talk||{};
   F.say(0,T(t.items)||`まず ${L}を かぞえよう。1、2、3…… ${n}こ あるね。`);
-  F.say(1,T(t.gaps)||(g===n-1?`つぎは あいだ（オレンジ）を かぞえよう。${g}こ だね。${L}より 1こ すくないよ。`:`つぎは あいだ（オレンジ）を かぞえよう。${g}こ あるね。`));
+  F.say(1,T(t.gaps)||(g===n-1?`つぎは あいだ（オレンジ）を かぞえよう。${g}こ だね。${L}より 1こ すくないよ。`:g===n+1?`つぎは あいだ（オレンジ）を かぞえよう。りょうはしにも あるから ${g}こ。${L}より 1こ おおいよ。`:`つぎは あいだ（オレンジ）を かぞえよう。${g}こ あるね。`));
   F.say(2,T(t.total)||`さいごに、${L}の ながさと あいだの ながさを あわせると、はしから はしまでの ながさに なるよ。`);
   return{h:Y+196,...F};
 }
@@ -298,7 +307,7 @@ function figChain(f){
     if(ring){const r=(D+d)/4,w=(D-d)/2;F.add(st0,S("circle",{cx:p.x+D/2,cy,r,class:"rg"+(hl?" rgh":""),"stroke-width":Math.max(4,w)}))}
     else F.add(st0,S("rect",{x:p.x,y:top,width:D,height:H,rx:4,class:"tp "+(hl?"c1":"c0"),"fill-opacity":.85}));
     const lastShown=k===pos.length-1;
-    F.add(st0,S("text",{x:ring?p.x+D/2:p.x+(lastShown?D/2:st/2),y:ring?top-8:top+H/2+6,"text-anchor":"middle",class:"sm"},p.i+1));
+    F.add(st0,S("text",{x:ring?p.x+D/2:p.x+(lastShown?D/2:st/2),y:ring?top-8:top+H/2+6,"text-anchor":"middle",class:ring?"sm":"sm dk"},p.i+1));
   });
   // 1こ目の大きさ（外がわ・内がわ、または長さ）
   const x0=pos[0].x;
@@ -331,7 +340,7 @@ function figTape(f){
     let x=20;
     r.parts.forEach((p,i)=>{const w=p.v*sc,q=isQ(p.t);
       if(line){F.add(ri,S("line",{x1:x,y1:y+34,x2:x+w,y2:y+34,class:q?"lnq":"ln "+PC[i%4]}),S("line",{x1:x,y1:y+22,x2:x,y2:y+46,class:"s"}),S("line",{x1:x+w,y1:y+22,x2:x+w,y2:y+46,class:"s"}));if(p.t)F.add(ri,txt(x+w/2,y+14,p.t,"big"))}
-      else{F.add(ri,S("rect",{x,y,width:w,height:46,rx:6,class:q?"tq":"tp "+PC[i%4]}));if(p.t)F.add(ri,txt(x+w/2,y+31,p.t,"big"))}
+      else{F.add(ri,S("rect",{x,y,width:w,height:46,rx:6,class:q?"tq":"tp "+PC[i%4]}));if(p.t)F.add(ri,S("text",{x:x+w/2,y:y+31,"text-anchor":"middle",class:"big "+(q?"dkq":"dk")},p.t))}
       x+=w});
     y+=56;
     if(r.total){brace(F,ri,20,x,y-4,r.total);y+=52}

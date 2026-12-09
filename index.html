@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09j -->
+<!-- BUILD_TAG: 2026-12-09k -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -156,7 +156,9 @@ ol.steps li{margin:6px 0}
 .hist{margin-top:28px}
 .hist h2{font-size:16px;margin:0 0 8px}
 .hist ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.hist button{width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.hist li{display:flex;gap:8px;align-items:stretch}
+.hist .hx{flex:none;width:48px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--sub);font-size:20px;cursor:pointer}
+.hist .hb{flex:1;width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
 .hist small{color:var(--sub);display:block}
 footer{margin-top:28px;font-size:13px;color:var(--sub)}
 </style>
@@ -164,7 +166,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09j</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09k</small></footer>
 </div>
 
 <script>
@@ -219,7 +221,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=
 window.addEventListener("appinstalled",()=>{$("inst").hidden=true;installEvt=null});
 $("instBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$("inst").hidden=true});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-const PAGE_BUILD="2026-12-09j";
+const PAGE_BUILD="2026-12-09k";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
@@ -501,21 +503,32 @@ async function simpler(p,btn,out){
 }
 
 const HK="sc-history";
-function loadHistory(){try{return JSON.parse(localStorage.getItem(HK)||"[]")}catch(e){return[]}}
+// 同じ問題かどうか：空白・句読点と「右の」などの前置きを除いた文がほぼ同じで、出てくる数字がすべて同じなら同じ問題とみなす
+const qText=it=>((it&&it.data&&it.data.problems)||[]).map(p=>p&&p.question||"").join("|");
+const qNorm=q=>String(q).replace(/[\s　、。，．,.・「」『』（）()]/g,"").replace(/(^|\|)(右|左|上|下)の/g,"$1");
+const qNums=q=>(String(q).match(/\d+(\.\d+)?/g)||[]).join(",");
+const bigr=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};
+const simi=(a,b)=>{if(a===b)return 1;const A=bigr(a),B=bigr(b);let hit=0,tot=0;for(const[k,v]of A){hit+=Math.min(v,B.get(k)||0);tot+=v}for(const v of B.values())tot+=v;return tot?2*hit/tot:0};
+const sameQ=(x,y)=>{const a=qText(x),b=qText(y);return!!a&&!!b&&qNums(a)===qNums(b)&&simi(qNorm(a),qNorm(b))>=0.8};
+function dedupe(h){const out=[];for(const it of h){if(!out.some(o=>sameQ(o,it)))out.push(it)}return out}
+function loadHistory(){try{return dedupe(JSON.parse(localStorage.getItem(HK)||"[]"))}catch(e){return[]}}
+function storeHistory(h){try{localStorage.setItem(HK,JSON.stringify(h.slice(0,10)))}catch(e){}}
 function saveHistory(data){
-  const h=loadHistory();h.unshift({t:Date.now(),g:grade,data});
-  try{localStorage.setItem(HK,JSON.stringify(h.slice(0,10)))}catch(e){}
+  const it={t:Date.now(),g:grade,data};
+  const h=loadHistory().filter(o=>!sameQ(o,it));h.unshift(it);storeHistory(h);
   drawHistory();
 }
 function drawHistory(){
   const h=loadHistory();$("hist").hidden=!h.length;const ul=$("histList");ul.textContent="";
-  for(const it of h){
-    const p=it.data&&it.data.problems&&it.data.problems[0];if(!p)continue;
-    const li=el("li");const b=el("button");b.type="button";
+  h.forEach((it,idx)=>{
+    const p=it.data&&it.data.problems&&it.data.problems[0];if(!p)return;
+    const li=el("li");const b=el("button","hb");b.type="button";
     const d=new Date(it.t);b.append(el("span",null,p.question.length>40?p.question.slice(0,40)+"…":p.question),el("small",null,`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`));
     b.onclick=()=>{render(it.data,true);$("result").scrollIntoView({behavior:"smooth",block:"start"})};
-    li.append(b);ul.append(li);
-  }
+    const x=el("button","hx","×");x.type="button";x.setAttribute("aria-label","この問題を履歴から消す");
+    x.onclick=()=>{const hh=loadHistory();hh.splice(idx,1);storeHistory(hh);drawHistory()};
+    li.append(b,x);ul.append(li);
+  });
 }
 drawHistory();
 }

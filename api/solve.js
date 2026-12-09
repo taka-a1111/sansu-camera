@@ -1,5 +1,13 @@
 import {checkPass,readJson,validImage,callClaude,sendError,solvePrompt,MODEL_SOLVE} from "../lib/common.js";
-// 問題を読み取り、答え・解き方・図・教え方をJSONで返す（Sonnet 5.5）
+// 問題を読み取り、答え・解き方・図・教え方を返す（Sonnet 5.5）。ツールの入力として受け取るので、必ず正しいJSONになる
+const TOOL={name:"submit_explanation",description:"読み取った算数の問題と、その答え・解き方・図・教え方を提出する",
+  input_schema:{type:"object",properties:{
+    readable:{type:"boolean"},reason:{type:"string"},grade_guess:{type:"string"},
+    problems:{type:"array",items:{type:"object",properties:{
+      question:{type:"string"},answer:{type:"string"},figure:{type:"object"},
+      steps:{type:"array",items:{type:"string"}},teach:{type:"array",items:{type:"string"}},pitfalls:{type:"array",items:{type:"string"}}
+    },required:["question","answer","steps"]}}
+  },required:["readable","problems"]}};
 export default async function handler(req,res){
   if(req.method!=="POST")return res.status(405).end();
   if(!checkPass(req,res))return;
@@ -7,12 +15,12 @@ export default async function handler(req,res){
   if(!validImage(image))return res.status(400).json({error:"image"});
   const g=Math.max(0,Math.min(6,Math.round(Number(grade)||0)));
   try{
-    const r=await callClaude(req,{model:MODEL_SOLVE,maxTokens:6000,image,text:solvePrompt(g)});
-    const a=r.text.indexOf("{"),b=r.text.lastIndexOf("}");
-    let data=null;
-    if(a>=0&&b>a){try{data=JSON.parse(r.text.slice(a,b+1))}catch(e){data=null}}
-    if(!data){console.error("solve: not json",r.text.slice(0,300));throw Object.assign(new Error("format"),{status:502,reason:"format"})}
-    try{console.log("figures",JSON.stringify((data.problems||[]).map(p=>p&&p.figure)).slice(0,2000))}catch(e){}
+    const r=await callClaude(req,{model:MODEL_SOLVE,maxTokens:8000,image,tool:TOOL,
+      text:solvePrompt(g)+"\n結果は submit_explanation ツールで提出する（上の形式のJSONをそのままツールの入力にする）。"});
+    let data=r.input&&typeof r.input==="object"?r.input:null;
+    if(!data&&r.text){const a=r.text.indexOf("{"),b=r.text.lastIndexOf("}");if(a>=0&&b>a){try{data=JSON.parse(r.text.slice(a,b+1))}catch(e){}}}
+    if(!data||!Array.isArray(data.problems)){console.error("solve: no data",r.stop,(r.text||"").slice(0,300));throw Object.assign(new Error("format"),{status:502,reason:r.stop==="max_tokens"?"long":"format"})}
+    try{console.log("figures",JSON.stringify(data.problems.map(p=>p&&p.figure)).slice(0,2000))}catch(e){}
     res.status(200).json({data,cost:r.cost});
   }catch(e){sendError(res,e)}
 }

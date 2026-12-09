@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09d -->
+<!-- BUILD_TAG: 2026-12-09e -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,6 +51,8 @@ header p{margin:0;color:var(--sub);font-size:14px}
 .gate h2{font-size:18px;margin:0 0 6px}.gate p{margin:0 0 10px;color:var(--sub);font-size:14px}
 .gate form{display:flex;gap:8px;flex-wrap:wrap}.gate input{flex:1 1 180px;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 .gate .btn{min-height:48px}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#f5a623 18%,var(--card));border:2px solid #f5a623;font-weight:700}
+.upd[hidden]{display:none}.upd .btn{min-height:44px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;padding:8px 12px;text-align:center}
 .btn:focus-visible,.chip:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .btn.main{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;min-height:60px;width:100%;margin-top:16px}
@@ -63,6 +65,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
   <form id="gateForm"><input id="pass" type="password" autocomplete="current-password" aria-label="合言葉"><button class="btn" type="submit">はじめる</button></form>
   <p class="status" id="gateMsg" role="status"></p>
 </section>
+<p class="upd" id="upd" hidden>新しい版があります。<button class="btn" type="button" onclick="location.reload()">読みこみ直す</button></p>
 <section aria-label="写真">
   <div class="shot" id="shot">
     <div class="ph" id="ph">
@@ -154,7 +157,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09d</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09e</small></footer>
 </div>
 
 <script>
@@ -203,6 +206,7 @@ async function onPick(e){
 $("rot").addEventListener("click",async()=>{if(!srcImg||busy)return;rot=(rot+90)%360;await makeBlob();$("result").textContent=""});
 $("cam").addEventListener("change",onPick);$("lib").addEventListener("change",onPick);
 
+const PAGE_BUILD="2026-12-09e";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
@@ -210,6 +214,7 @@ async function api(path,body,signal){
   let r;
   try{r=await fetch(path,{method:"POST",signal,headers:{"content-type":"application/json","x-app-pass":pass},body:JSON.stringify(body||{})})}
   catch(e){if(e&&e.name==="AbortError")throw new ApiError("cancelled");throw new ApiError("network")}
+  const sb=r.headers.get("x-build");if(sb&&sb!==PAGE_BUILD)$("upd").hidden=false;
   if(r.status===401){try{localStorage.removeItem("sc-pass")}catch(e){}pass="";showGate("合言葉がちがうようです。もう一度入れてください。");throw new ApiError("pass")}
   if(r.status===429)throw new ApiError("busy");
   if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new ApiError("failed",j.reason||("http"+r.status))}
@@ -451,7 +456,7 @@ async function solve(){
     else if(e.code==="busy")setStatus("少し混んでいます。1分ほど待ってからもう一度押してください。",true);
     else if(e.code==="network")setStatus("インターネットにつながっていないようです。",true);
     else{
-      const why={key:"APIキーが正しくないようです（Vercelの ANTHROPIC_API_KEY を確認）",nokey:"APIキーが設定されていません（Vercelの ANTHROPIC_API_KEY を確認）",credit:"APIのクレジットが足りません",model:"AIのモデル名が見つかりません"}[e.reason];
+      const why={key:"APIキーが正しくないようです（Vercelの ANTHROPIC_API_KEY を確認）",nokey:"APIキーが設定されていません（Vercelの ANTHROPIC_API_KEY を確認）",credit:"APIのクレジットが足りません",long:"解説が長くなりすぎました。1問だけが写るように撮ってください",model:"AIのモデル名が見つかりません"}[e.reason];
       setStatus(why?`${why}［${e.reason}］`:`うまく読み取れませんでした。もう一度押すか、写真を撮り直してください。［${e.reason||e.code}］`,true);
     }
   }finally{clearTimeout(slow);busy=false;$("go").disabled=!blob}

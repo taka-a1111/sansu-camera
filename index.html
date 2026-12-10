@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-09l -->
+<!-- BUILD_TAG: 2026-12-10a -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -38,7 +38,7 @@ header p{margin:0;color:var(--sub);font-size:14px}
 </style>
 <header>
   <h1>さんすう<span>カメラ</span></h1>
-  <p>問題を撮ると、答え・解き方・教え方が出ます（小学生向け）</p>
+  <p>問題を撮ると、答え・解き方・教え方が出ます（小学生の算数・国語）</p>
 </header>
 
 <style>
@@ -50,6 +50,16 @@ header p{margin:0;color:var(--sub);font-size:14px}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
 .hint{margin:8px 0 0;font-size:14px;color:var(--sub);text-align:center}
 .rotb{width:100%;margin-top:10px;min-height:44px;font-size:15px}
+.shot .ph[hidden],.thumbs[hidden]{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;width:100%}
+.th{position:relative;border:3px solid transparent;border-radius:12px;overflow:hidden;background:#000;padding:0;cursor:pointer}
+.th.sel{border-color:var(--sky)}.th img{display:block;width:100%;height:170px;object-fit:contain}
+.thumbs.one .th img{height:340px}
+.th .no{position:absolute;left:6px;top:6px;background:var(--sky);color:#fff;border-radius:10px;padding:0 8px;font-weight:700;font-size:14px}
+.th .rm{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgb(0 0 0/.7);color:#fff;font-size:20px;line-height:38px;cursor:pointer}
+.ev{margin:8px 0;padding:10px 14px;border-left:5px solid #f5a623;border-radius:0 12px 12px 0;background:color-mix(in srgb,#f5a623 10%,transparent)}
+.ev mark{background:light-dark(#ffe58a,#6b5310);color:inherit;padding:0 2px;border-radius:3px;font-weight:700;line-height:1.9}
+.ev small{display:block;color:var(--sub);margin-top:4px}
 .gate{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 .gate h2{font-size:18px;margin:0 0 6px}.gate p{margin:0 0 10px;color:var(--sub);font-size:14px}
 .gate form{display:flex;gap:8px;flex-wrap:wrap}.gate input{flex:1 1 180px;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);color:var(--ink)}
@@ -77,16 +87,16 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
     <div class="ph" id="ph">
       <svg viewBox="0 0 84 84" aria-hidden="true"><rect x="8" y="22" width="68" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 22l6-9h16l6 9" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="42" cy="46" r="13" fill="none" stroke="currentColor" stroke-width="4"/><text x="42" y="51" text-anchor="middle" font-size="14" font-weight="900" fill="currentColor">+</text></svg>
       <b>問題の写真を撮ろう</b>
-      <span>1問ずつ、明るいところで、まっすぐ撮るとよく読めます</span>
+      <span>明るいところで、まっすぐ撮るとよく読めます</span>
     </div>
-    <img id="preview" alt="撮った問題の写真" hidden>
+    <div class="thumbs" id="thumbs" hidden></div>
   </div>
   <div class="picks">
     <label class="btn" for="cam">カメラで撮る</label>
     <label class="btn" for="lib">写真をえらぶ</label>
   </div>
   <button class="btn rotb" id="rot" type="button" hidden>向きを手で直す（右に90°）</button>
-  <p class="hint">解きたい問題が大きく写るように撮ってね。写真の向きは自動で直します。</p>
+  <p class="hint" id="hint"></p>
   <input type="file" id="cam" accept="image/*" capture="environment">
   <input type="file" id="lib" accept="image/*">
 </section>
@@ -100,8 +110,10 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .status{min-height:28px;margin-top:10px;color:var(--sub);font-size:15px;text-align:center}
 .status.err{color:var(--red)}
 </style>
-<section class="grade" aria-label="学年">
-  <h2>何年生の問題？</h2>
+<section class="grade" aria-label="教科と学年">
+  <h2>教科</h2>
+  <div class="chips" id="subj"></div>
+  <h2 style="margin-top:14px">何年生の問題？</h2>
   <div class="chips" id="chips"></div>
   <button class="btn main" id="go" disabled>答えと解き方を見る</button>
   <p class="status" id="status" role="status"></p>
@@ -166,7 +178,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-09l</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-10a</small></footer>
 </div>
 
 <script>
@@ -174,45 +186,60 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e};
 const GRADES=[["おまかせ",0],["1年",1],["2年",2],["3年",3],["4年",4],["5年",5],["6年",6]];
-let grade=0,blob=null,busy=false;
-try{grade=+(localStorage.getItem("sc-grade")||0)}catch(e){}
+let grade=0,busy=false,subject="math";
+try{grade=+(localStorage.getItem("sc-grade")||0);subject=localStorage.getItem("sc-subject")==="ja"?"ja":"math"}catch(e){}
+const SUBJ=[["算数","math"],["国語","ja"]],MAXP=4;
 
 const chips=$("chips");
 const drawChips=()=>{chips.textContent="";for(const [label,v] of GRADES){const b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",String(v===grade));b.onclick=()=>{grade=v;try{localStorage.setItem("sc-grade",String(v))}catch(e){}drawChips()};chips.append(b)}};
 drawChips();
+const HINT={math:"解きたい問題が大きく写るように撮ってね。写真の向きは自動で直します。",ja:"文章のページと問題のページを、1枚ずつ撮ってね（4枚まで）。写真の向きは自動で直します。"};
+const drawSubj=()=>{const box=$("subj");box.textContent="";for(const [label,v] of SUBJ){const b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",String(v===subject));b.onclick=()=>{subject=v;try{localStorage.setItem("sc-subject",v)}catch(e){}drawSubj();$("result").textContent=""};box.append(b)}$("hint").textContent=HINT[subject];$("lib").multiple=subject==="ja"};
+drawSubj();
 
 const setStatus=(t,err)=>{const s=$("status");s.textContent=t||"";s.classList.toggle("err",!!err)};
 
-let srcImg=null,rot=0;
+// 写真は最大4枚。算数は撮り直すと入れ替え、国語は追加していく
+let photos=[],sel=0;
 async function loadImg(file){
   const url=URL.createObjectURL(file);
   try{return await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url})}
   finally{setTimeout(()=>URL.revokeObjectURL(url),0)}
 }
-async function drawRotated(max){
-  const w=srcImg.naturalWidth,h=srcImg.naturalHeight,side=rot%180!==0;
+async function drawRot(p,max,q){
+  const w=p.img.naturalWidth,h=p.img.naturalHeight,side=p.rot%180!==0;
   const r=Math.min(1,max/Math.max(w,h)),dw=Math.round(w*r),dh=Math.round(h*r);
   const c=document.createElement("canvas");c.width=side?dh:dw;c.height=side?dw:dh;
-  const g=c.getContext("2d");g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(srcImg,-dw/2,-dh/2,dw,dh);
-  return await new Promise(ok=>c.toBlob(b=>ok(b),"image/jpeg",.85));
+  const g=c.getContext("2d");g.translate(c.width/2,c.height/2);g.rotate(p.rot*Math.PI/180);g.drawImage(p.img,-dw/2,-dh/2,dw,dh);
+  return await new Promise(ok=>c.toBlob(b=>ok(b),"image/jpeg",q||.85));
 }
-async function makeBlob(){
-  const w=srcImg.naturalWidth,h=srcImg.naturalHeight,side=rot%180!==0;
-  const max=1600,r=Math.min(1,max/Math.max(w,h)),dw=Math.round(w*r),dh=Math.round(h*r);
-  const c=document.createElement("canvas");c.width=side?dh:dw;c.height=side?dw:dh;
-  const g=c.getContext("2d");g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(srcImg,-dw/2,-dh/2,dw,dh);
-  blob=await new Promise(ok=>c.toBlob(b=>ok(b),"image/jpeg",.88));
-  const p=$("preview");if(p.src)URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(blob);p.hidden=false;$("ph").hidden=true;$("rot").hidden=false;
+async function remake(p){p.blob=await drawRot(p,1600,.88);if(p.url)URL.revokeObjectURL(p.url);p.url=URL.createObjectURL(p.blob)}
+function drawThumbs(){
+  const t=$("thumbs");t.textContent="";t.classList.toggle("one",photos.length===1);
+  photos.forEach((p,i)=>{
+    const b=el("div","th"+(i===sel&&photos.length>1?" sel":""));b.setAttribute("role","button");b.tabIndex=0;b.setAttribute("aria-label",`${i+1}枚目の写真`);
+    const im=el("img");im.src=p.url;im.alt=`${i+1}枚目の写真`;b.append(im);
+    if(photos.length>1)b.append(el("span","no",i+1));
+    const rm=el("button","rm","×");rm.type="button";rm.setAttribute("aria-label",`${i+1}枚目の写真を消す`);
+    rm.onclick=ev=>{ev.stopPropagation();if(busy)return;URL.revokeObjectURL(p.url);photos.splice(i,1);sel=Math.max(0,Math.min(sel,photos.length-1));$("result").textContent="";drawThumbs()};
+    b.append(rm);b.onclick=()=>{sel=i;drawThumbs()};t.append(b);
+  });
+  const n=photos.length;t.hidden=!n;$("ph").hidden=!!n;$("rot").hidden=!n;$("go").disabled=!n||busy;
 }
 async function onPick(e){
-  const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+  const fs=[...(e.target.files||[])];e.target.value="";if(!fs.length)return;
   setStatus("写真を準備しています…");
   try{
-    srcImg=await loadImg(f);rot=0;await makeBlob();
-    $("go").disabled=false;setStatus("学年をえらんで「答えと解き方を見る」を押してね（写真の向きは自動で直します）");
+    if(subject==="math"){photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];fs.splice(1)}
+    for(const f of fs){
+      if(photos.length>=MAXP){setStatus(`写真は${MAXP}枚までです。いらない写真を×で消してから追加してね。`,true);break}
+      const p={img:await loadImg(f),rot:0};await remake(p);photos.push(p);sel=photos.length-1;
+    }
+    $("result").textContent="";drawThumbs();
+    if(!$("status").classList.contains("err"))setStatus(subject==="ja"&&photos.length<MAXP?`${photos.length}枚。続きのページがあれば、もう1枚撮ってね。そろったら「答えと解き方を見る」を押してね。`:"学年をえらんで「答えと解き方を見る」を押してね（写真の向きは自動で直します）");
   }catch(err){setStatus("この写真は読みこめませんでした。別の写真でためしてください。",true)}
 }
-$("rot").addEventListener("click",async()=>{if(!srcImg||busy)return;rot=(rot+90)%360;await makeBlob();$("result").textContent=""});
+$("rot").addEventListener("click",async()=>{const p=photos[sel];if(!p||busy)return;p.rot=(p.rot+90)%360;await remake(p);$("result").textContent="";drawThumbs()});
 $("cam").addEventListener("change",onPick);$("lib").addEventListener("change",onPick);
 
 // アプリとして入れる（Chrome のインストール）。入れたあとは案内を出さない
@@ -221,7 +248,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=
 window.addEventListener("appinstalled",()=>{$("inst").hidden=true;installEvt=null});
 $("instBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$("inst").hidden=true});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-const PAGE_BUILD="2026-12-09l";
+const PAGE_BUILD="2026-12-10a";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
@@ -437,49 +464,51 @@ function render(data,fromHistory){
     const show=el("button","btn","答えを見る");show.type="button";show.style.minHeight="44px";
     show.onclick=()=>{v.classList.remove("hide");v.removeAttribute("aria-label");show.remove()};
     a.append(el("span",null,"答え"),v,show);c.append(a);
-    const fg=drawFigure(p.figure);if(fg)c.append(el("h3",null,"図で考えよう"),fg);
-    if(p.steps&&p.steps.length){c.append(el("h3",null,"解き方"),list("ol","steps",p.steps))}
+    const ja=data.subject==="ja";
+    if(ja){
+      const evs=(p.evidence||[]).filter(e=>e&&e.quote);
+      if(evs.length){c.append(el("h3",null,"本文の手がかり"));for(const e of evs){const q=el("div","ev");q.append(el("mark",null,e.quote));if(e.where)q.append(el("small",null,e.where));c.append(q)}}
+    }else{const fg=drawFigure(p.figure);if(fg)c.append(el("h3",null,"図で考えよう"),fg)}
+    if(p.steps&&p.steps.length){c.append(el("h3",null,ja?"読み解き方":"解き方"),list("ol","steps",p.steps))}
+    if(ja){const pt=box("記述で答えに入れること",p.points);if(pt)c.append(pt)}
     const t=box("おうちの人へ：教え方のコツ",p.teach);if(t)c.append(t);
     const w=box("つまずきやすいところ",p.pitfalls,true);if(w)c.append(w);
     const row=el("div","row");const easy=el("button","btn","もっとかんたんに説明して");easy.type="button";
-    const out=el("div","easy");easy.onclick=()=>simpler(p,easy,out);row.append(easy);c.append(row,out);
+    const out=el("div","easy");easy.onclick=()=>simpler(p,easy,out,data.subject);row.append(easy);c.append(row,out);
     r.append(c);
   });
   if(!fromHistory)saveHistory(data);
 }
 
 async function solve(){
-  if(busy||!blob)return;
+  if(busy||!photos.length)return;
   if(!pass){showGate();return}
   busy=true;$("go").disabled=true;$("result").textContent="";
-  setStatus("問題を読んでいます…");
-  const slow=setTimeout(()=>setStatus("解き方をまとめています…"),9000);
+  setStatus(subject==="ja"?"文章と問題を読んでいます…":"問題を読んでいます…");
+  const slow=setTimeout(()=>setStatus(subject==="ja"?"答えの手がかりを探しています…":"解き方をまとめています…"),9000);
   let cost=0;
+  const g=grade,subj=subject,list=photos.slice();
+  const ask=signal=>Promise.all(list.map(p=>toB64(p.blob))).then(images=>api("/api/solve",{images,grade:g,subject:subj},signal));
+  // 写真ごとに向きを確かめ、回したものがあれば true
+  const orientAll=async strong=>{
+    const rs=await Promise.all(list.map(async p=>{try{const o=await api("/api/orient",{image:await toB64(await drawRot(p,strong?1024:640)),strong});cost+=o.cost||0;return o.deg||0}catch(e){if(e.code==="pass")throw e;return 0}}));
+    let any=false;for(let i=0;i<list.length;i++)if(rs[i]){list[i].rot=(list[i].rot+rs[i])%360;await remake(list[i]);any=true}
+    if(any)drawThumbs();return any;
+  };
   try{
-    // 向きの判定（Haiku）と問題の読み取り（Sonnet）を同時に始める。向きが正しければ待ち時間は増えない
-    const g=grade;
-    let main=new AbortController();
-    const mainP=toB64(blob).then(img=>api("/api/solve",{image:img,grade:g},main.signal));mainP.catch(()=>{});
-    let deg=0;
-    try{
-      const o=await api("/api/orient",{image:await toB64(await drawRotated(640))});
-      deg=o.deg||0;cost+=o.cost||0;
-    }catch(e){if(e.code==="pass")throw e;deg=0}
+    // 向きの判定（Haiku）と読み取り（Sonnet）を同時に始める。向きが正しければ待ち時間は増えない
+    const main=new AbortController();
+    const mainP=ask(main.signal);mainP.catch(()=>{});
     let res;
-    if(deg){
-      main.abort();rot=(rot+deg)%360;await makeBlob();
-      setStatus("写真の向きを直しました。問題を読んでいます…");
-      res=await api("/api/solve",{image:await toB64(blob),grade:g});
-    }else res=await mainP;
+    if(await orientAll(false)){main.abort();setStatus("写真の向きを直しました。読み直しています…");res=await ask()}
+    else res=await mainP;
     cost+=res.cost||0;
-    // 読めなかったときは、強いモデルで向きを確かめ直し、回す必要があれば1回だけ解き直す
+    // 読めなかったときは、強いモデルで向きを確かめ直し、回したものがあれば1回だけ解き直す
     if(res.data&&res.data.readable===false){
       setStatus("写真の向きをもう一度確かめています…");
-      try{
-        const o2=await api("/api/orient",{image:await toB64(await drawRotated(1024)),strong:true});cost+=o2.cost||0;
-        if(o2.deg){rot=(rot+o2.deg)%360;await makeBlob();setStatus("写真の向きを直しました。問題を読んでいます…");const r2=await api("/api/solve",{image:await toB64(blob),grade:g});cost+=r2.cost||0;res=r2}
-      }catch(e){if(e.code==="pass")throw e}
+      if(await orientAll(true)){setStatus("写真の向きを直しました。読み直しています…");const r2=await ask();cost+=r2.cost||0;res=r2}
     }
+    if(res.data&&!res.data.subject)res.data.subject=subj;
     render(res.data);setStatus("");
     const n=el("p","note",`この問題の費用：約${cost.toFixed(1)}円`);$("result").append(n);
   }catch(e){
@@ -487,17 +516,17 @@ async function solve(){
     else if(e.code==="busy")setStatus("少し混んでいます。1分ほど待ってからもう一度押してください。",true);
     else if(e.code==="network")setStatus("インターネットにつながっていないようです。",true);
     else{
-      const why={key:"APIキーが正しくないようです（Vercelの ANTHROPIC_API_KEY を確認）",nokey:"APIキーが設定されていません（Vercelの ANTHROPIC_API_KEY を確認）",credit:"APIのクレジットが足りません",long:"解説が長くなりすぎました。1問だけが写るように撮ってください",model:"AIのモデル名が見つかりません"}[e.reason];
+      const why={key:"APIキーが正しくないようです（Vercelの ANTHROPIC_API_KEY を確認）",nokey:"APIキーが設定されていません（Vercelの ANTHROPIC_API_KEY を確認）",credit:"APIのクレジットが足りません",long:"解説が長くなりすぎました。解きたい問題だけが写るように撮ってください",model:"AIのモデル名が見つかりません"}[e.reason];
       setStatus(why?`${why}［${e.reason}］`:`うまく読み取れませんでした。もう一度押すか、写真を撮り直してください。［${e.reason||e.code}］`,true);
     }
-  }finally{clearTimeout(slow);busy=false;$("go").disabled=!blob}
+  }finally{clearTimeout(slow);busy=false;$("go").disabled=!photos.length}
 }
 $("go").addEventListener("click",solve);
 
-async function simpler(p,btn,out){
+async function simpler(p,btn,out,subj){
   btn.disabled=true;out.textContent="考えています…";
   try{
-    const r=await api("/api/simpler",{question:p.question,answer:p.answer,grade});
+    const r=await api("/api/simpler",{question:p.question,answer:p.answer,grade,subject:subj||"math"});
     out.textContent=r.text;btn.remove();
   }catch(e){out.textContent=e.code==="pass"?"合言葉を入れてから、もう一度押してください。":"うまく作れませんでした。もう一度押してください。";btn.disabled=false}
 }

@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<!-- BUILD_TAG: 2026-12-10a -->
+<!-- BUILD_TAG: 2026-12-10b -->
 <meta name="theme-color" content="#d9361e">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
@@ -178,7 +178,7 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
   <h2>さっき解いた問題</h2>
   <ul id="histList"></ul>
 </section>
-<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-10a</small></footer>
+<footer>答えはAIが出すので、まちがえることがあります。おかしいと思ったら、写真を撮り直すか、おうちの人と確かめてください。<br><small>BUILD_TAG 2026-12-10b</small></footer>
 </div>
 
 <script>
@@ -186,15 +186,15 @@ footer{margin-top:28px;font-size:13px;color:var(--sub)}
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e};
 const GRADES=[["おまかせ",0],["1年",1],["2年",2],["3年",3],["4年",4],["5年",5],["6年",6]];
-let grade=0,busy=false,subject="math";
-try{grade=+(localStorage.getItem("sc-grade")||0);subject=localStorage.getItem("sc-subject")==="ja"?"ja":"math"}catch(e){}
-const SUBJ=[["算数","math"],["国語","ja"]],MAXP=4;
+let grade=0,busy=false,subject="auto";
+try{grade=+(localStorage.getItem("sc-grade")||0);const ss=localStorage.getItem("sc-subject");subject=ss==="ja"||ss==="math"?ss:"auto"}catch(e){}
+const SUBJ=[["おまかせ","auto"],["算数","math"],["国語","ja"]],MAXP=4;
 
 const chips=$("chips");
 const drawChips=()=>{chips.textContent="";for(const [label,v] of GRADES){const b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",String(v===grade));b.onclick=()=>{grade=v;try{localStorage.setItem("sc-grade",String(v))}catch(e){}drawChips()};chips.append(b)}};
 drawChips();
-const HINT={math:"解きたい問題が大きく写るように撮ってね。写真の向きは自動で直します。",ja:"文章のページと問題のページを、1枚ずつ撮ってね（4枚まで）。写真の向きは自動で直します。"};
-const drawSubj=()=>{const box=$("subj");box.textContent="";for(const [label,v] of SUBJ){const b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",String(v===subject));b.onclick=()=>{subject=v;try{localStorage.setItem("sc-subject",v)}catch(e){}drawSubj();$("result").textContent=""};box.append(b)}$("hint").textContent=HINT[subject];$("lib").multiple=subject==="ja"};
+const HINT={auto:"算数は1問なら1枚、国語は文章と問題のページを続けて撮ってね（4枚まで）。撮り直すときは×で消してね。教科と写真の向きは自動で見分けます。",math:"解きたい問題が大きく写るように撮ってね。写真の向きは自動で直します。",ja:"文章のページと問題のページを、1枚ずつ撮ってね（4枚まで）。写真の向きは自動で直します。"};
+const drawSubj=()=>{const box=$("subj");box.textContent="";for(const [label,v] of SUBJ){const b=el("button","chip",label);b.type="button";b.setAttribute("aria-pressed",String(v===subject));b.onclick=()=>{subject=v;try{localStorage.setItem("sc-subject",v)}catch(e){}drawSubj();$("result").textContent=""};box.append(b)}$("hint").textContent=HINT[subject];$("lib").multiple=subject!=="math"};
 drawSubj();
 
 const setStatus=(t,err)=>{const s=$("status");s.textContent=t||"";s.classList.toggle("err",!!err)};
@@ -236,7 +236,7 @@ async function onPick(e){
       const p={img:await loadImg(f),rot:0};await remake(p);photos.push(p);sel=photos.length-1;
     }
     $("result").textContent="";drawThumbs();
-    if(!$("status").classList.contains("err"))setStatus(subject==="ja"&&photos.length<MAXP?`${photos.length}枚。続きのページがあれば、もう1枚撮ってね。そろったら「答えと解き方を見る」を押してね。`:"学年をえらんで「答えと解き方を見る」を押してね（写真の向きは自動で直します）");
+    if(!$("status").classList.contains("err"))setStatus(subject!=="math"&&photos.length<MAXP?`${photos.length}枚。続きのページがあれば、もう1枚撮ってね。そろったら「答えと解き方を見る」を押してね。`:"学年をえらんで「答えと解き方を見る」を押してね（写真の向きは自動で直します）");
   }catch(err){setStatus("この写真は読みこめませんでした。別の写真でためしてください。",true)}
 }
 $("rot").addEventListener("click",async()=>{const p=photos[sel];if(!p||busy)return;p.rot=(p.rot+90)%360;await remake(p);$("result").textContent="";drawThumbs()});
@@ -248,7 +248,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=
 window.addEventListener("appinstalled",()=>{$("inst").hidden=true;installEvt=null});
 $("instBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$("inst").hidden=true});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
-const PAGE_BUILD="2026-12-10a";
+const PAGE_BUILD="2026-12-10b";
 let pass="";try{pass=localStorage.getItem("sc-pass")||""}catch(e){}
 const showGate=msg=>{$("gate").hidden=false;$("gateMsg").textContent=msg||"";$("gateMsg").classList.toggle("err",!!msg)};
 class ApiError extends Error{constructor(code,reason){super(code);this.code=code;this.reason=reason}}
@@ -456,7 +456,8 @@ function render(data,fromHistory){
   if(!data.readable||!data.problems||!data.problems.length){
     const c=el("div","card");c.append(el("h3",null,"読み取れませんでした"),el("p",null,data.reason||"もう少し近づいて、明るいところで撮り直してみてください。"));r.append(c);return;
   }
-  if(data.grade_guess&&!grade)r.append(el("p","note",`学年の見立て：${data.grade_guess}`));
+  const guess=[];if(data.subject&&data.autoSubject)guess.push(`教科：${data.subject==="ja"?"国語":"算数"}`);if(data.grade_guess&&!grade)guess.push(`学年：${data.grade_guess}`);
+  if(guess.length)r.append(el("p","note",`見立て　${guess.join("　")}`));
   data.problems.forEach((p,i)=>{
     const c=el("article","card");
     c.append(el("h3",null,data.problems.length>1?`問題 ${i+1}`:"読み取った問題"),el("p","q",p.question));
@@ -485,7 +486,7 @@ async function solve(){
   if(!pass){showGate();return}
   busy=true;$("go").disabled=true;$("result").textContent="";
   setStatus(subject==="ja"?"文章と問題を読んでいます…":"問題を読んでいます…");
-  const slow=setTimeout(()=>setStatus(subject==="ja"?"答えの手がかりを探しています…":"解き方をまとめています…"),9000);
+  const slow=setTimeout(()=>setStatus(subject==="ja"?"答えの手がかりを探しています…":subject==="math"?"解き方をまとめています…":"解き方をまとめています…（文章題や国語は少し時間がかかります）"),9000);
   let cost=0;
   const g=grade,subj=subject,list=photos.slice();
   const ask=signal=>Promise.all(list.map(p=>toB64(p.blob))).then(images=>api("/api/solve",{images,grade:g,subject:subj},signal));
@@ -508,7 +509,7 @@ async function solve(){
       setStatus("写真の向きをもう一度確かめています…");
       if(await orientAll(true)){setStatus("写真の向きを直しました。読み直しています…");const r2=await ask();cost+=r2.cost||0;res=r2}
     }
-    if(res.data&&!res.data.subject)res.data.subject=subj;
+    if(res.data){if(subj==="auto")res.data.autoSubject=true;if(!res.data.subject)res.data.subject=subj==="ja"?"ja":"math"}
     render(res.data);setStatus("");
     const n=el("p","note",`この問題の費用：約${cost.toFixed(1)}円`);$("result").append(n);
   }catch(e){
